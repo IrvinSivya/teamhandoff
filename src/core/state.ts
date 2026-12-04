@@ -23,6 +23,11 @@ export interface SessionState {
   startHead: string | null;
   startedAt: string;
   nudged: boolean;
+  /**
+   * Files already changed or untracked when the session started, with a content
+   * hash, so the stop nudge only counts what the session itself changed.
+   */
+  startDirty: Record<string, string>;
 }
 
 /** What `init` changed, so `uninstall` can revert exactly that and nothing else. */
@@ -43,6 +48,8 @@ export interface InstallRecord {
   gitConfigKeys: string[];
   /** Agents configured by init. */
   agents: string[];
+  /** Original text of JSON config files we edited, restored verbatim when nothing else changed. */
+  jsonOriginals: { file: string; text: string }[];
   /** Work tree whose AGENTS.md and CLAUDE.md init edited (worktrees share this state). */
   sharedFilesRoot: string | null;
 }
@@ -57,6 +64,7 @@ export function emptyInstallRecord(): InstallRecord {
     createdFiles: [],
     gitConfigKeys: [],
     agents: [],
+    jsonOriginals: [],
     sharedFilesRoot: null,
   };
 }
@@ -134,10 +142,65 @@ function renameWithRetry(from: string, to: string): void {
 }
 
 /** Read, change and write state in one step. */
-export function updateState(stateDir: string, change: (state: State) => State): State {
-  const next = change(readState(stateDir));
-  writeState(stateDir, next);
-  return next;
+/**
+ * Read the freshest state, change it and write it back while holding a lock, so
+ * hook processes running at the same time don't overwrite each other's changes.
+ * `change` should touch only the fields its caller owns.
+ */
+export function updateState(
+  stateDir: string,
+  change: (state: State) => State,
+  now: Date = new Date(),
+): State {
+  return withLock(stateDir, () => {
+    const next = change(readState(stateDir));
+    writeState(stateDir, next, now);
+    return next;
+  });
+}
+
+const LOCK_WAIT_MS = 2000;
+const STALE_LOCK_MS = 10_000;
+
+/**
+ * Hold `<stateDir>/state.lock` (a folder: mkdir is atomic everywhere) while `fn`
+ * runs. A lock older than 10 seconds belongs to a crashed process and is taken
+ * over. If the lock stays busy for 2 seconds we run anyway: a hook must never hang.
+ */
+function withLock<T>(stateDir: string, fn: () => T): T {
+  fs.mkdirSync(stateDir, { recursive: true });
+  const lock = path.join(stateDir, 'state.lock');
+  const deadline = Date.now() + LOCK_WAIT_MS;
+  let held = false;
+  while (!held) {
+    try {
+      fs.mkdirSync(lock);
+      held = true;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') break;
+      if (isStale(lock)) fs.rmSync(lock, { recursive: true, force: true });
+      else if (Date.now() > deadline) break;
+      else sleep(10);
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    if (held) fs.rmSync(lock, { recursive: true, force: true });
+  }
+}
+
+function isStale(lock: string): boolean {
+  try {
+    return Date.now() - fs.statSync(lock).mtimeMs > STALE_LOCK_MS;
+  } catch {
+    return false; // released in the meantime
+  }
+}
+
+/** Block this (short-lived hook) process for `ms` milliseconds. */
+function sleep(ms: number): void {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
 
 /** Drop sessions older than a week and keep at most the 50 newest. */
@@ -172,6 +235,7 @@ function normalizeState(raw: unknown): State {
           startHead: isSha(session.startHead) ? session.startHead : null,
           startedAt: session.startedAt,
           nudged: session.nudged === true,
+          startDirty: stringMap(session.startDirty),
         };
       }
     }
@@ -212,12 +276,29 @@ function normalizeInstall(raw: Record<string, unknown>): InstallRecord {
   record.createdFiles = strings(raw.createdFiles);
   record.gitConfigKeys = strings(raw.gitConfigKeys);
   record.agents = strings(raw.agents);
+  if (Array.isArray(raw.jsonOriginals)) {
+    record.jsonOriginals = raw.jsonOriginals.flatMap((item) =>
+      isRecord(item) && typeof item.file === 'string' && typeof item.text === 'string'
+        ? [{ file: item.file, text: item.text }]
+        : [],
+    );
+  }
   record.sharedFilesRoot = typeof raw.sharedFilesRoot === 'string' ? raw.sharedFilesRoot : null;
   return record;
 }
 
 /** Keys that would modify an object's prototype instead of adding a property. */
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+/** A plain string-to-string map, without prototype keys. */
+function stringMap(value: unknown): Record<string, string> {
+  const map: Record<string, string> = {};
+  if (!isRecord(value)) return map;
+  for (const [key, item] of Object.entries(value)) {
+    if (!UNSAFE_KEYS.has(key) && typeof item === 'string') map[key] = item;
+  }
+  return map;
+}
 
 function isSha(value: unknown): value is string {
   return typeof value === 'string' && /^[0-9a-f]{4,64}$/.test(value);

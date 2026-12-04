@@ -1,4 +1,5 @@
 /** `teamhandoff uninstall`: undo init for this clone. */
+import { agentUninstallStep } from '../install/agents.js';
 import { runUninstall } from '../install/uninstall.js';
 import { parse } from './args.js';
 import { type Command } from './types.js';
@@ -28,6 +29,7 @@ Examples:
       cwd: ctx.cwd,
       keepFiles: values['keep-files'],
       purge: values.purge,
+      extraSteps: [agentUninstallStep(ctx.env)],
     });
     ctx.stdout(`${notes.map((note) => `teamhandoff: ${note}`).join('\n')}\n`);
     return Promise.resolve(0);

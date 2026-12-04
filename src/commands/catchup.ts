@@ -1,6 +1,6 @@
 /** `teamhandoff catchup`: print teammates' new messages (same output as after a pull). */
 import { collectNotes, formatCatchup } from '../core/catchup.js';
-import { readState, writeState } from '../core/state.js';
+import { readState, updateState } from '../core/state.js';
 import { changedTeammates, commitExists, teammatesInWorkTree } from '../core/teammates.js';
 import { fullHead, openWorkspace } from '../core/workspace.js';
 import { parse } from './args.js';
@@ -34,7 +34,7 @@ Examples:
       : teammatesInWorkTree(root, workspace.user.slug);
     const output = formatCatchup(collectNotes(root, authors, head), Number.POSITIVE_INFINITY);
     ctx.stdout(output || 'No new teammate handoffs.\n');
-    writeState(workspace.repo.stateDir, { ...state, terminalSeen: head });
+    updateState(workspace.repo.stateDir, (s) => ({ ...s, terminalSeen: head }));
     return Promise.resolve(0);
   },
 };

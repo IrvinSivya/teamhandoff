@@ -1,0 +1,11 @@
+{
+  "name": "teamhandoff",
+  "owner": { "name": "teamhandoff authors" },
+  "plugins": [
+    {
+      "name": "teamhandoff",
+      "source": "./",
+      "description": "Hand off context between teammates' coding agents through git. Run `npx teamhandoff init` in each repo once."
+    }
+  ]
+}

@@ -13,10 +13,10 @@ import { localDate, templateHandoff } from '../core/edit.js';
 import { UserError } from '../core/errors.js';
 import { runGit, tryGit } from '../core/git.js';
 import { handoffAbsPath, handoffRelPath, resolveRepo, type RepoPaths } from '../core/paths.js';
-import { emptyInstallRecord, readState, writeState, type InstallRecord } from '../core/state.js';
-import { resolveUser, validateSlug } from '../core/user.js';
+import { emptyInstallRecord, readState, updateState, type InstallRecord } from '../core/state.js';
+import { resolveUser, validateSlug, type ResolvedUser } from '../core/user.js';
 import { footerIdentity, fullHead, shortHead } from '../core/workspace.js';
-import { ensureClaudeImport, upsertAgentsBlock } from './blocks.js';
+import { ensureClaudeImport, findBlock, upsertAgentsBlock } from './blocks.js';
 import { findForeignContent } from './foreign.js';
 import { installGitHooks } from './githooks.js';
 import { installMergeDriver } from './mergedriver.js';
@@ -31,6 +31,8 @@ export interface InitOptions {
   runtimeSource?: string | undefined;
   /** Use pre-2.54 hook installation even on newer git. */
   forceLegacyHooks?: boolean | undefined;
+  /** Checks run before anything is changed; they throw a UserError to stop init. */
+  preflight?: readonly ((repo: RepoPaths) => void)[];
   /** Extra installers run after the core setup (agent adapters plug in here). */
   extraSteps?: readonly ((ctx: InitStepContext) => string[])[];
 }
@@ -54,31 +56,36 @@ export function runInit(options: InitOptions): InitResult {
   const state = readState(repo.stateDir);
   const record = state.install ?? emptyInstallRecord();
   const notes: string[] = [];
+  for (const check of options.preflight ?? []) check(repo);
 
-  if (options.user !== undefined) setUserOverride(repo.root, options.user, record);
-  const user = resolveUser(repo.root);
-  refuseUnsafeFolder(repo.root, user.slug);
+  let user: ResolvedUser;
+  try {
+    if (options.user !== undefined) setUserOverride(repo.root, options.user, record);
+    user = resolveUser(repo.root);
+    refuseUnsafeFolder(repo.root, user.slug);
 
-  notes.push(...createOwnHandoff(repo, options, user));
-  notes.push(...updateSharedFiles(repo.root, record));
+    notes.push(...createOwnHandoff(repo, options, user));
+    notes.push(...updateSharedFiles(repo.root, record));
 
-  installRuntime(repo.stateDir, options.runtimeSource);
-  writeDispatcher(repo.stateDir);
-  const hookPaths = { root: repo.root, commonDir: repo.commonDir, stateDir: repo.stateDir };
-  notes.push(
-    ...installGitHooks(hookPaths, record, { forceLegacy: options.forceLegacyHooks ?? false }),
-  );
-  notes.push(...installMergeDriver(hookPaths, record));
-  for (const step of options.extraSteps ?? [])
-    notes.push(...step({ repo, user: user.slug, record }));
-
-  const head = fullHead(repo.root);
-  writeState(repo.stateDir, {
-    ...state,
-    // First run: start the terminal feed from here; the agent still gets full files once.
-    terminalSeen: state.terminalSeen ?? head,
-    install: record,
-  });
+    installRuntime(repo.stateDir, options.runtimeSource);
+    writeDispatcher(repo.stateDir);
+    const hookPaths = { root: repo.root, commonDir: repo.commonDir, stateDir: repo.stateDir };
+    notes.push(
+      ...installGitHooks(hookPaths, record, { forceLegacy: options.forceLegacyHooks ?? false }),
+    );
+    notes.push(...installMergeDriver(hookPaths, record));
+    for (const step of options.extraSteps ?? [])
+      notes.push(...step({ repo, user: user.slug, record }));
+  } finally {
+    // Saved even when a step fails, so uninstall can still undo what was done.
+    const head = fullHead(repo.root);
+    updateState(repo.stateDir, (latest) => ({
+      ...latest,
+      // First run: start the terminal feed from here; the agent still gets full files once.
+      terminalSeen: latest.terminalSeen ?? head,
+      install: record,
+    }));
+  }
   notes.push(
     `you are "${user.slug}" (from ${user.source}); change with: teamhandoff init --user <name>`,
     'Commit .teamhandoff/, AGENTS.md and CLAUDE.md. Teammates run `npx teamhandoff init` once after cloning.',
@@ -141,7 +148,9 @@ function updateSharedFiles(root: string, record: InstallRecord): string[] {
     notes.push(
       agentsBefore === null
         ? 'created AGENTS.md with the teamhandoff block'
-        : 'updated the teamhandoff block in AGENTS.md',
+        : findBlock(agentsBefore)
+          ? 'updated the teamhandoff block in AGENTS.md'
+          : 'added the teamhandoff block to AGENTS.md',
     );
   }
   record.agentsMd = {

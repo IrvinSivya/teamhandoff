@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseHandoff } from '../core/format.js';
-import { HANDOFF_DIR } from '../core/paths.js';
+import { HANDOFF_DIR, isAgentInstructionFile } from '../core/paths.js';
 import { validateSlug } from '../core/user.js';
 
 export interface ForeignEntry {
@@ -33,6 +33,13 @@ export function findForeignContent(root: string): ForeignEntry[] {
       foreign.push({
         name: entry.name,
         reason: entry.isDirectory() ? 'is a folder' : 'is not a regular file',
+      });
+      continue;
+    }
+    if (isAgentInstructionFile(entry.name)) {
+      foreign.push({
+        name: entry.name,
+        reason: 'is named like an agent instruction file, which agents would load as instructions',
       });
       continue;
     }

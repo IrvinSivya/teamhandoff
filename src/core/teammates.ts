@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseHandoff, type Handoff } from './format.js';
 import { tryGit } from './git.js';
-import { authorFromRelPath, HANDOFF_DIR, handoffRelPath } from './paths.js';
+import { authorFromRelPath, HANDOFF_DIR, handoffRelPath, isAgentInstructionFile } from './paths.js';
 
 export interface TeammateFile {
   author: string;
@@ -34,6 +34,13 @@ export function changedTeammates(
   const out = tryGit(args, { cwd: root });
   if (!out) return [];
   return uniqueAuthors(out.split(/\r?\n/), self);
+}
+
+/** Agent instruction files (CLAUDE.md and friends) sitting in the handoff folder. */
+export function instructionFilesInWorkTree(root: string): string[] {
+  const dir = path.join(root, HANDOFF_DIR);
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).filter(isAgentInstructionFile).sort();
 }
 
 /** All authors with a handoff file in the work tree, excluding `self`. */

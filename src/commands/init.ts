@@ -1,4 +1,5 @@
 /** `teamhandoff init`: set up this clone (SPEC section 11). */
+import { agentInstallStep, agentPreflight, parseAgentList } from '../install/agents.js';
 import { runInit } from '../install/init.js';
 import { parse } from './args.js';
 import { printJson, type Command } from './types.js';
@@ -14,7 +15,8 @@ changes nothing. Run it once per clone: hooks don't travel with git clone.
 
 Options:
   --user NAME        Use NAME for your handoff file (default: your git user.name)
-  --agents LIST      Agents to configure (default: the ones found on this machine)
+  --agents LIST      Agents to configure: claude,codex,gemini,cursor,copilot or none
+                     (default: the ones found on this machine)
   --legacy-hooks     Install hook files instead of git config hooks (for testing)
 
 Examples:
@@ -28,11 +30,17 @@ Examples:
       'legacy-hooks': { type: 'boolean' },
       json: { type: 'boolean' },
     });
+    const agentOptions = {
+      agents: values.agents === undefined ? null : parseAgentList(values.agents),
+      env: ctx.env,
+    };
     const result = runInit({
       cwd: ctx.cwd,
       now: ctx.now,
       user: values.user,
       forceLegacyHooks: values['legacy-hooks'],
+      preflight: [agentPreflight(agentOptions)],
+      extraSteps: [agentInstallStep(agentOptions)],
     });
     if (values.json) printJson(ctx, result);
     else ctx.stdout(`${result.notes.map((note) => `teamhandoff: ${note}`).join('\n')}\n`);

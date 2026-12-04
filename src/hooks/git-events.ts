@@ -9,8 +9,10 @@ import { localDate } from '../core/edit.js';
 import { gitConfig, runGit, tryGit } from '../core/git.js';
 import { mergeHandoffs } from '../core/merge.js';
 import { checkPush, parsePrePushInput } from '../core/staleness.js';
-import { readState, writeState } from '../core/state.js';
-import { changedTeammates, commitExists } from '../core/teammates.js';
+import { readState, updateState } from '../core/state.js';
+import { instructionFileWarning } from '../core/paths.js';
+import { sanitizeForDisplay } from '../core/sanitize.js';
+import { changedTeammates, commitExists, instructionFilesInWorkTree } from '../core/teammates.js';
 import { fullHead, openWorkspace } from '../core/workspace.js';
 import type { CommandContext } from '../commands/types.js';
 import { agentEnvMarker, HOOK_BLOCK_EXIT, isSkipped } from './env.js';
@@ -19,7 +21,7 @@ export type PrePushMode = 'auto' | 'warn' | 'off';
 
 /** Text fed back to an agent (or shown to a human) when the handoff is stale (SPEC 8.1). */
 export function staleReason(handoffRel: string): string {
-  return `Update ${handoffRel} (message, Now, Next for you, History line, any decisions), run \`teamhandoff lint\`, commit it, then push again.`;
+  return `Update ${handoffRel} (message, Now, Next for you, History line, any decisions), run \`npx teamhandoff lint\` if available and fix what it reports, commit it, then push again.`;
 }
 
 /** Run a handler, turning any internal error into a warning and exit 0. */
@@ -54,12 +56,15 @@ export function handlePull(ctx: CommandContext, event: string, args: readonly st
       ? state.terminalSeen
       : tryGit(['rev-parse', '--verify', '-q', 'ORIG_HEAD'], { cwd: root });
   const authors = from ? changedTeammates(root, from, head, workspace.user.slug) : [];
+  for (const file of instructionFilesInWorkTree(root)) {
+    ctx.stdout(`teamhandoff: WARNING: ${sanitizeForDisplay(instructionFileWarning(file))}\n`);
+  }
   ctx.stdout(formatCatchup(collectNotes(root, authors, head)));
-  writeState(workspace.repo.stateDir, {
-    ...state,
+  updateState(workspace.repo.stateDir, (s) => ({
+    ...s,
     terminalSeen: head,
-    pending: [...new Set([...state.pending, ...authors])].sort(),
-  });
+    pending: [...new Set([...s.pending, ...authors])].sort(),
+  }));
   return 0;
 }
 

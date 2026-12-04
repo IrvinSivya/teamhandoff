@@ -19,4 +19,9 @@ export default tseslint.config(
     files: ['**/*.js', '**/*.mjs'],
     ...tseslint.configs.disableTypeChecked,
   },
+  {
+    // Plain Node scripts shipped as-is (the hook launcher).
+    files: ['hooks/**/*.mjs'],
+    languageOptions: { globals: { process: 'readonly' } },
+  },
 );

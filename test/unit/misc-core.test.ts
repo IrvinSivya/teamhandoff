@@ -1,8 +1,11 @@
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { diffHandoffs, isEmptyChange } from '../../src/core/changes.js';
+import { authorFromRelPath } from '../../src/core/paths.js';
 import {
   appendDecision,
   cleanField,
@@ -36,6 +39,11 @@ describe('user slugs', () => {
     expect(validateSlug('../x')).not.toBeNull();
     expect(validateSlug('con')).not.toBeNull();
     expect(validateSlug('readme')).not.toBeNull();
+    for (const name of ['claude', 'agents', 'gemini']) expect(validateSlug(name)).not.toBeNull();
+    expect(authorFromRelPath('.teamhandoff/CLAUDE.md')).toBeNull();
+    expect(authorFromRelPath('.teamhandoff/claude.local.md')).toBeNull();
+    expect(authorFromRelPath('.teamhandoff/Agents.md')).toBeNull();
+    expect(authorFromRelPath('.teamhandoff/alex.md')).toBe('alex');
   });
 });
 
@@ -128,7 +136,14 @@ describe('state', () => {
       ...defaultState(),
       agentSeen: 'abc1234',
       pending: ['alex'],
-      sessions: { s1: { startHead: 'def5678', startedAt: now.toISOString(), nudged: true } },
+      sessions: {
+        s1: {
+          startHead: 'def5678',
+          startedAt: now.toISOString(),
+          nudged: true,
+          startDirty: { 'src/a.ts': 'abc' },
+        },
+      },
     };
     writeState(dir, state, now);
     expect(readState(dir)).toEqual(state);
@@ -141,11 +156,37 @@ describe('state', () => {
     expect(readState(dir)).toMatchObject({ pending: ['x'], sessions: {} });
   });
 
+  it('keeps every concurrent update (locked read-modify-write)', async () => {
+    dir = fs.mkdtempSync(path.join(os.tmpdir(), 'th-state-'));
+    const script = `
+      import { updateState } from ${JSON.stringify(pathToFileURL(path.resolve('dist/core/state.js')).href)};
+      const id = process.argv[2];
+      updateState(process.argv[1], (s) => ({
+        ...s,
+        sessions: { ...s.sessions, [id]: { startHead: null, startedAt: new Date().toISOString(), nudged: false, startDirty: {} } },
+      }));`;
+    const runs = Array.from(
+      { length: 8 },
+      (_, i) =>
+        new Promise((resolve) => {
+          execFile(
+            process.execPath,
+            ['--input-type=module', '-e', script, dir, `s${String(i)}`],
+            resolve,
+          );
+        }),
+    );
+    await Promise.all(runs);
+    expect(Object.keys(readState(dir).sessions).sort()).toEqual(
+      Array.from({ length: 8 }, (_, i) => `s${String(i)}`).sort(),
+    );
+  });
+
   it('prunes old sessions', () => {
     const now = new Date('2026-12-03T00:00:00Z');
     const sessions = {
-      old: { startHead: null, startedAt: '2026-11-01T00:00:00Z', nudged: false },
-      fresh: { startHead: null, startedAt: '2026-12-02T00:00:00Z', nudged: false },
+      old: { startHead: null, startedAt: '2026-11-01T00:00:00Z', nudged: false, startDirty: {} },
+      fresh: { startHead: null, startedAt: '2026-12-02T00:00:00Z', nudged: false, startDirty: {} },
     };
     expect(Object.keys(pruneSessions(sessions, now))).toEqual(['fresh']);
   });

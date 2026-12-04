@@ -1,9 +1,11 @@
-/** `teamhandoff doctor`: diagnose the setup (git, hooks, runtime, agent CLIs). */
+/** `teamhandoff doctor`: diagnose the setup (git, hooks, runtime, launcher, agent CLIs). */
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import { gitConfig, gitVersion, supportsConfigHooks } from '../core/git.js';
 import { readState } from '../core/state.js';
 import { findExecutable } from '../core/which.js';
 import { resolveRepo } from '../core/paths.js';
+import { launcherPath } from '../install/agents.js';
 import { dispatcherPath, runtimeDir } from '../install/runtime.js';
 import { VERSION } from '../version.js';
 import { parse } from './args.js';
@@ -34,9 +36,14 @@ Examples:
       hookMode: state.install?.hookMode ?? null,
       runtime: fs.existsSync(runtimeDir(repo.stateDir)),
       dispatcher: fs.existsSync(dispatcherPath(repo.stateDir)),
+      launcher: fs.existsSync(launcherPath(ctx.env)),
+      configuredAgents: state.install?.agents ?? [],
       agents: Object.fromEntries(
-        AGENT_CLIS.map((name) => [name, findExecutable(name, ctx.env) !== null]),
-      ),
+        AGENT_CLIS.map((name) => {
+          const exe = findExecutable(name, ctx.env);
+          return [name, exe === null ? null : (versionOf(exe) ?? 'found')];
+        }),
+      ) as Record<(typeof AGENT_CLIS)[number], string | null>,
     };
     if (values.json) {
       printJson(ctx, report);
@@ -49,10 +56,22 @@ Examples:
         `git config hooks (2.54+): ${report.gitConfigHooks ? 'supported' : 'not supported, using fallback'}`,
         `core.hooksPath: ${report.coreHooksPath ?? 'unset'}`,
         `installed: ${report.installed ? `yes (hooks: ${report.hookMode ?? 'none'})` : 'no, run: npx teamhandoff init'}`,
-        `runtime: ${ok(report.runtime)}, dispatcher: ${ok(report.dispatcher)}`,
-        `agent CLIs: ${AGENT_CLIS.map((name) => `${name} ${report.agents[name] ? 'found' : '-'}`).join(', ')}`,
+        `runtime: ${ok(report.runtime)}, dispatcher: ${ok(report.dispatcher)}, agent hook launcher: ${ok(report.launcher)}`,
+        `agents with hooks: ${report.configuredAgents.join(', ') || 'none'}`,
+        ...AGENT_CLIS.map((name) => `  ${name}: ${report.agents[name] ?? 'not found'}`),
+        'Note: IDEs that bundle their own git (GitHub Desktop, some JetBrains setups) may be older than 2.54 and skip config hooks.',
       ].join('\n') + '\n',
     );
     return Promise.resolve(0);
   },
 };
+
+/**
+ * First line of `<exe> --version`, or null. Runs without a shell and with a short
+ * timeout; Windows .cmd shims can't start this way and simply report "found".
+ */
+function versionOf(exe: string): string | null {
+  const result = spawnSync(exe, ['--version'], { encoding: 'utf8', timeout: 5000 });
+  if (result.status !== 0 || typeof result.stdout !== 'string') return null;
+  return result.stdout.split(/\r?\n/)[0]?.trim() || null;
+}

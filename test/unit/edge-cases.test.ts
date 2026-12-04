@@ -87,3 +87,13 @@ describe('AGENTS.md block across versions', () => {
     expect(removeAgentsBlock(upgraded.text, upgraded.inserted)).toBe(original);
   });
 });
+
+describe('AGENTS.md block formatting', () => {
+  it('is already formatted the way Prettier formats Markdown', async () => {
+    const prettier = await import('prettier');
+    const formatted = await prettier.format(`# Agents\n\n${AGENTS_BLOCK}\n`, {
+      parser: 'markdown',
+    });
+    expect(formatted).toBe(`# Agents\n\n${AGENTS_BLOCK}\n`);
+  });
+});

@@ -2,6 +2,7 @@
  * `teamhandoff hook <event> [args] [--agent NAME]`: internal entry point for git hooks
  * and agent hooks. Never fails a git operation because of a teamhandoff bug.
  */
+import { dispatchAgentEvent } from '../hooks/agent-dispatch.js';
 import { failOpen, handleMergeDriver, handlePrePush, handlePull } from '../hooks/git-events.js';
 import { type Command } from './types.js';
 
@@ -25,6 +26,13 @@ post-rewrite, merge-driver. Agent events: session-start, pre-tool, stop.
       }
       case 'merge-driver':
         return handleMergeDriver(ctx, rest);
+      case 'session-start':
+      case 'pre-tool':
+      case 'stop': {
+        const agentIndex = rest.indexOf('--agent');
+        const agent = agentIndex >= 0 ? (rest[agentIndex + 1] ?? 'claude') : 'claude';
+        return dispatchAgentEvent(ctx, event, agent);
+      }
       default:
         return 0; // unknown events are ignored so newer hook configs never break older runtimes
     }

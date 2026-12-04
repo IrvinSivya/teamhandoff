@@ -51,6 +51,11 @@ const RESERVED_SLUGS = new Set([
   'lpt8',
   'lpt9',
   'readme',
+  // Agent instruction files. On case-insensitive file systems `.teamhandoff/claude.md`
+  // IS `CLAUDE.md`, which Claude Code loads as instructions, not data.
+  'claude',
+  'agents',
+  'gemini',
   'handoff',
   'template',
   'index',
