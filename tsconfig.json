@@ -13,6 +13,7 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "skipLibCheck": true,
+    "rewriteRelativeImportExtensions": true,
     "outDir": "dist",
     "rootDir": ".",
     "sourceMap": false,
