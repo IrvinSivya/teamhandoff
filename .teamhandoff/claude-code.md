@@ -1,16 +1,16 @@
-M5 is in: Codex, Gemini CLI, Cursor and Copilot hooks, the skill, and the Gemini extension (3190edd).
-None of those four CLIs is installed here, so their hooks are tested with documented payloads only (UNVERIFIED).
-Heads up: the Claude plugin moved to plugins/claude/; the repo root is now the Gemini extension.
+M6 is in: tamper warnings, `teamhandoff verify`, and `init --strict` with a GitHub Action (aa446e2, 9128a2d).
+A fresh review found ways around the checks (merges, file name case, PRs editing the check, author vs committer); all fixed with tests.
+Spec change 24 lists the limits strict mode still has. Next is M7, the benchmark.
 
 ## Now
+- Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
+- Only lowercase slugs are handoff files; other names in .teamhandoff/ are reported as odd
+- Strict mode: templates/strict/ holds the workflow and verify.mjs that init --strict copies into a repo
 - All 5 agents have adapters; Claude hooks go in .claude/settings.local.json, the other 4 in user-level files
-- ~/.teamhandoff/user-hooks.json tracks which repos use the shared user-level hooks; uninstall removes them with the last repo
-- The launcher finds the repo from the payload's cwd (Cursor runs user hooks from ~/.cursor)
-- pre-push `auto` writes the handoff only when HEAD is what's pushed; anything else warns
 - All state.json writes go through updateState (locked read-modify-write); use it for any new field
 
 ## Next for you
-- [ ] Review spec changes 19 to 23 in SPEC.md (23 covers the plugin move and the shared user-level hooks)
+- [ ] Review spec changes 19 to 24 in SPEC.md (24 covers tamper rules and strict mode limits)
 - [ ] Run the manual skill check: DISABLE_TELEMETRY=1 npx skills add ~/teamhandoff -a claude-code -y (in an empty temp folder)
 - [ ] Try the Codex, Gemini, Cursor or Copilot hooks for real if you have one installed; they are UNVERIFIED
 - [ ] Add a plugin icon (plugins/claude/.claude-plugin/icon.png)
@@ -28,8 +28,12 @@ Heads up: the Claude plugin moved to plugins/claude/; the repo root is now the G
 - 2026-12-04 | Claude plugin lives in plugins/claude/; repo root is the Gemini extension | both load hooks/hooks.json from their root in different formats (spec change 23) | 3190edd
 - 2026-12-04 | User-level hook files are shared per machine and tracked in ~/.teamhandoff/user-hooks.json | one repo's uninstall must not break another repo (spec change 23) | 3190edd
 - 2026-12-04 | Cursor gates pushes only through beforeShellExecution; Claude-config preToolUse calls from Cursor always allow | that event's output schema is unverified and malformed output blocks | 3190edd
+- 2026-12-04 | Tamper check: chain of trust over the file's history, merges count only when they change the file beyond combining both sides | footer-email matching let anyone take over a file by rewriting its footer (spec change 24) | aa446e2
+- 2026-12-04 | Strict Action runs on push and pull_request_target, script from the base branch, committer must be the owner | a PR could rewrite its own check, and GitHub verifies the committer (spec change 24) | 9128a2d
+- 2026-12-04 | Handoff files are lowercase slugs only; other names in .teamhandoff/ are reported | Alex-Kim.md overwrites alex-kim.md on macOS and Windows | aa446e2
 
 ## History
+- 2026-12-04 9128a2d | M6 tamper evidence, verify, init --strict, review fixes
 - 2026-12-04 3190edd | M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging
 - 2026-12-04 1286045 | M4 headless write at pre-push, review and Windows fixes
 - 2026-12-03 d794908 | M3 Claude adapter, plugin files, M2 review fixes
