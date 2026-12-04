@@ -1,0 +1,68 @@
+/**
+ * Find teammates' handoff files and how they changed between two commits.
+ * Pure git reads: this is the zero-token pull path (SPEC 8.3).
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseHandoff, type Handoff } from './format.js';
+import { tryGit } from './git.js';
+import { authorFromRelPath, HANDOFF_DIR, handoffRelPath } from './paths.js';
+
+export interface TeammateFile {
+  author: string;
+  /** Repo-relative path with forward slashes. */
+  relPath: string;
+  /** Short sha of the last commit that touched the file, or null if uncommitted. */
+  sha: string | null;
+}
+
+/** Authors whose handoff file differs between `from` and `to`, excluding `self`. */
+export function changedTeammates(
+  root: string,
+  from: string | null,
+  to: string,
+  self: string,
+): string[] {
+  const args = from
+    ? ['diff', '--name-only', '--no-renames', from, to, '--', `${HANDOFF_DIR}/`]
+    : ['ls-tree', '-r', '--name-only', to, '--', `${HANDOFF_DIR}/`];
+  const out = tryGit(args, { cwd: root });
+  if (!out) return [];
+  return uniqueAuthors(out.split(/\r?\n/), self);
+}
+
+/** All authors with a handoff file in the work tree, excluding `self`. */
+export function teammatesInWorkTree(root: string, self: string | null): string[] {
+  const dir = path.join(root, HANDOFF_DIR);
+  if (!fs.existsSync(dir)) return [];
+  const files = fs.readdirSync(dir).map((name) => `${HANDOFF_DIR}/${name}`);
+  return uniqueAuthors(files, self);
+}
+
+/** Parse an author's file as it was at a commit, or null if it didn't exist there. */
+export function handoffAt(root: string, rev: string, author: string): Handoff | null {
+  const text = tryGit(['show', `${rev}:${handoffRelPath(author)}`], { cwd: root });
+  return text === null ? null : parseHandoff(text);
+}
+
+/** Short sha of the last commit touching an author's file (from `rev`), or null. */
+export function lastCommitFor(root: string, author: string, rev = 'HEAD'): string | null {
+  const sha = tryGit(['log', '-1', '--format=%h', rev, '--', handoffRelPath(author)], {
+    cwd: root,
+  });
+  return sha || null;
+}
+
+/** True if `rev` names an existing commit. */
+export function commitExists(root: string, rev: string): boolean {
+  return tryGit(['cat-file', '-e', `${rev}^{commit}`], { cwd: root }) !== null;
+}
+
+function uniqueAuthors(paths: readonly string[], self: string | null): string[] {
+  const authors = new Set<string>();
+  for (const relPath of paths) {
+    const author = authorFromRelPath(relPath.trim());
+    if (author && author !== self) authors.add(author);
+  }
+  return [...authors].sort();
+}
