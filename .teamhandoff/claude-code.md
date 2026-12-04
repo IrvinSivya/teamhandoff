@@ -37,8 +37,10 @@ Both runs cost about USD 10.90. Next is M8, docs.
 - 2026-12-04 | Benchmark runs Claude Code only, with --setting-sources local and --strict-mcp-config | Codex and Gemini hooks are user-level and a run would edit the real config (spec change 25) | 2e8eb2b
 - 2026-12-04 | Answer keys changed only with the reason recorded and the old run kept | changing keys after seeing results must stay checkable | 6e99b0c
 - 2026-12-04 | Timing tests live in *.timing.test.ts and run as a separate Vitest group after the rest | parallel test files slowed the idle hook past its budget on CI | 86023cc
+- 2026-12-04 | The pull hook returns early when HEAD equals the last seen commit | M6 folder checks pushed the idle hook past 200 ms on CI (SPEC 12) | a4b14c2
 
 ## History
+- 2026-12-04 a4b14c2 | idle pull hook skips folder checks when HEAD hasn't moved (M6 slowdown)
 - 2026-12-04 86023cc | idle hook timing test runs alone after the others (CI fix)
 - 2026-12-04 76bdb01 | bench repos build on Windows (CI fix)
 - 2026-12-04 a7d8253 | M7 benchmark, review fixes, two real runs
