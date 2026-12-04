@@ -1,7 +1,7 @@
-M6 is in: tamper warnings, `teamhandoff verify`, and `init --strict` with a GitHub Action (aa446e2, 9128a2d).
-A fresh review found ways around the checks (merges, file name case, PRs editing the check, author vs committer); all fixed with tests.
-Spec change 24 lists the limits strict mode still has. First CI run failed on formatting only (fixed in c797a8a).
-Next is M7, the benchmark.
+M7 is in: `npm run bench` runs Claude Code on three fixture repos with and without teamhandoff (2e8eb2b).
+Result (bench/results/2026-12-04-claude-2.md, opus, N = 15): 100% with teamhandoff; without it 100% on detailed commits, 71.8% on terse ones.
+The first full run had three answer keys that marked right answers wrong; fixed and explained in bench/results/README.md.
+Both runs cost about USD 10.90. Next is M8, docs.
 
 ## Now
 - Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
@@ -9,9 +9,11 @@ Next is M7, the benchmark.
 - Strict mode: templates/strict/ holds the workflow and verify.mjs that init --strict copies into a repo
 - All 5 agents have adapters; Claude hooks go in .claude/settings.local.json, the other 4 in user-level files
 - All state.json writes go through updateState (locked read-modify-write); use it for any new field
+- Benchmark lives in bench/ (not in the npm package); results in bench/results/, docs quote only those files
 
 ## Next for you
-- [ ] Review spec changes 19 to 24 in SPEC.md (24 covers tamper rules and strict mode limits)
+- [ ] Review spec changes 19 to 25 in SPEC.md (24 covers strict mode limits, 25 the benchmark)
+- [ ] Read bench/results/README.md before quoting any benchmark number
 - [ ] Run the manual skill check: DISABLE_TELEMETRY=1 npx skills add ~/teamhandoff -a claude-code -y (in an empty temp folder)
 - [ ] Try the Codex, Gemini, Cursor or Copilot hooks for real if you have one installed; they are UNVERIFIED
 - [ ] Add a plugin icon (plugins/claude/.claude-plugin/icon.png)
@@ -32,8 +34,11 @@ Next is M7, the benchmark.
 - 2026-12-04 | Tamper check: chain of trust over the file's history, merges count only when they change the file beyond combining both sides | footer-email matching let anyone take over a file by rewriting its footer (spec change 24) | aa446e2
 - 2026-12-04 | Strict Action runs on push and pull_request_target, script from the base branch, committer must be the owner | a PR could rewrite its own check, and GitHub verifies the committer (spec change 24) | 9128a2d
 - 2026-12-04 | Handoff files are lowercase slugs only; other names in .teamhandoff/ are reported | Alex-Kim.md overwrites alex-kim.md on macOS and Windows | aa446e2
+- 2026-12-04 | Benchmark runs Claude Code only, with --setting-sources local and --strict-mcp-config | Codex and Gemini hooks are user-level and a run would edit the real config (spec change 25) | 2e8eb2b
+- 2026-12-04 | Answer keys changed only with the reason recorded and the old run kept | changing keys after seeing results must stay checkable | 6e99b0c
 
 ## History
+- 2026-12-04 a7d8253 | M7 benchmark, review fixes, two real runs
 - 2026-12-04 c797a8a | format fix after M6 CI failure
 - 2026-12-04 9128a2d | M6 tamper evidence, verify, init --strict, review fixes
 - 2026-12-04 3190edd | M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging
