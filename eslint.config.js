@@ -21,7 +21,7 @@ export default tseslint.config(
   },
   {
     // Plain Node scripts shipped as-is (the hook launcher).
-    files: ['hooks/**/*.mjs'],
-    languageOptions: { globals: { process: 'readonly' } },
+    files: ['hooks/**/*.mjs', 'test/fixtures/**/*.mjs'],
+    languageOptions: { globals: { process: 'readonly', setTimeout: 'readonly' } },
   },
 );

@@ -20,6 +20,8 @@ export interface StalenessResult {
   stale: boolean;
   /** Short shas of the user's code commits not covered by a handoff update. */
   uncovered: string[];
+  /** Full shas of the pushed tips that have uncovered commits. */
+  tips: string[];
 }
 
 /** Parse git pre-push stdin: `<local-ref> <local-sha> <remote-ref> <remote-sha>` per line. */
@@ -66,7 +68,7 @@ export function checkStaleness(
     .map((line) => line.split(' '))
     .filter(([, author]) => wanted === null || author?.toLowerCase() === wanted)
     .map(([sha]) => sha ?? '');
-  return { stale: uncovered.length > 0, uncovered };
+  return { stale: uncovered.length > 0, uncovered, tips: uncovered.length > 0 ? [tip] : [] };
 }
 
 /** Staleness for every ref in a push. Deletions are skipped. */
@@ -77,21 +79,22 @@ export function checkPush(
   email: string | null,
 ): StalenessResult {
   const uncovered = new Set<string>();
+  const tips = new Set<string>();
   for (const ref of refs) {
     if (isZeroSha(ref.localSha)) continue; // branch deletion
     const base =
       isZeroSha(ref.remoteSha) || !commitKnown(root, ref.remoteSha) ? null : ref.remoteSha;
-    for (const sha of checkStaleness(root, ref.localSha, base, handoffRel, email).uncovered) {
-      uncovered.add(sha);
-    }
+    const result = checkStaleness(root, ref.localSha, base, handoffRel, email);
+    for (const sha of result.uncovered) uncovered.add(sha);
+    for (const tip of result.tips) tips.add(tip);
   }
-  return { stale: uncovered.size > 0, uncovered: [...uncovered] };
+  return { stale: uncovered.size > 0, uncovered: [...uncovered], tips: [...tips] };
 }
 
 /** Staleness of HEAD against its upstream (or against all remotes if there is none). */
 export function checkHead(root: string, handoffRel: string, email: string | null): StalenessResult {
   const head = tryGit(['rev-parse', 'HEAD'], { cwd: root });
-  if (!head) return { stale: false, uncovered: [] };
+  if (!head) return { stale: false, uncovered: [], tips: [] };
   const upstream = tryGit(['rev-parse', '--verify', '-q', '@{upstream}'], { cwd: root });
   return checkStaleness(root, head, upstream, handoffRel, email);
 }

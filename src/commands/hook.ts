@@ -3,6 +3,7 @@
  * and agent hooks. Never fails a git operation because of a teamhandoff bug.
  */
 import { dispatchAgentEvent } from '../hooks/agent-dispatch.js';
+import { autoWriteOnPush } from '../hooks/auto-write.js';
 import { failOpen, handleMergeDriver, handlePrePush, handlePull } from '../hooks/git-events.js';
 import { type Command } from './types.js';
 
@@ -22,7 +23,7 @@ post-rewrite, merge-driver. Agent events: session-start, pre-tool, stop.
         return failOpen(ctx, event, () => handlePull(ctx, event, rest));
       case 'pre-push': {
         const stdin = await ctx.readStdin();
-        return failOpen(ctx, event, () => handlePrePush(ctx, stdin));
+        return failOpen(ctx, event, () => handlePrePush(ctx, stdin, autoWriteOnPush));
       }
       case 'merge-driver':
         return handleMergeDriver(ctx, rest);

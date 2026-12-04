@@ -5,6 +5,7 @@
 import { catchupCommand } from './commands/catchup.js';
 import { checkCommand } from './commands/check.js';
 import { decideCommand } from './commands/decide.js';
+import { writeCommand } from './commands/write.js';
 import { doctorCommand } from './commands/doctor.js';
 import { hookCommand } from './commands/hook.js';
 import { initCommand } from './commands/init.js';
@@ -22,6 +23,7 @@ export const COMMANDS: readonly Command[] = [
   statusCommand,
   catchupCommand,
   decideCommand,
+  writeCommand,
   lintCommand,
   checkCommand,
   whoamiCommand,

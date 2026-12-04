@@ -112,12 +112,21 @@ export async function handlePrePush(
     return HOOK_BLOCK_EXIT;
   }
   if (mode === 'auto' && autoWrite) {
-    const code = await autoWrite(ctx, result.uncovered);
-    if (code !== null) return code;
+    // The handoff commit lands on HEAD, so writing only helps when HEAD is what's
+    // being pushed. Pushing another branch, an older commit or a tag just warns.
+    const head = tryGit(['rev-parse', 'HEAD'], { cwd: root });
+    if (head !== null && result.tips.every((tip) => tip === head)) {
+      const code = await autoWrite(ctx, result.uncovered);
+      if (code !== null) return code;
+    } else {
+      ctx.stderr(
+        `teamhandoff: not writing your handoff automatically: this push isn't your current commit.\n`,
+      );
+    }
   }
   ctx.stderr(
     `teamhandoff: ${workspace.handoffRel} wasn't updated for ${result.uncovered.length} commit(s). ` +
-      `Consider: teamhandoff write (or set teamhandoff.prePush=off)\n`,
+      `Consider: npx teamhandoff write (or set teamhandoff.prePush=off)\n`,
   );
   return 0;
 }
