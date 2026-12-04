@@ -126,9 +126,9 @@ describe('state', () => {
     const now = new Date('2026-12-03T12:00:00Z');
     const state = {
       ...defaultState(),
-      agentSeen: 'abc',
+      agentSeen: 'abc1234',
       pending: ['alex'],
-      sessions: { s1: { startHead: 'h', startedAt: now.toISOString(), nudged: true } },
+      sessions: { s1: { startHead: 'def5678', startedAt: now.toISOString(), nudged: true } },
     };
     writeState(dir, state, now);
     expect(readState(dir)).toEqual(state);

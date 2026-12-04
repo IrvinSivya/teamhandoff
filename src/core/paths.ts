@@ -7,6 +7,7 @@
  *   per-worktree folder instead (SPEC change 6).
  */
 import path from 'node:path';
+import { UserError } from './errors.js';
 import { git } from './git.js';
 
 /** The committed folder that holds one handoff file per author. */
@@ -22,10 +23,9 @@ export interface RepoPaths {
 }
 
 /** Error for commands that need a git work tree. */
-export class NotARepoError extends Error {
+export class NotARepoError extends UserError {
   constructor(cwd: string) {
     super(`Not inside a git work tree: ${cwd}`);
-    this.name = 'NotARepoError';
   }
 }
 

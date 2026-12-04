@@ -22,13 +22,10 @@ export interface Command {
   run: (args: string[], ctx: CommandContext) => Promise<number>;
 }
 
-/** Thrown for bad user input; the CLI prints the message and exits 2 without a stack trace. */
-export class UsageError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = 'UsageError';
-  }
-}
+import { UserError } from '../core/errors.js';
+
+/** Thrown for bad command-line input; the CLI prints the message and exits 2. */
+export class UsageError extends UserError {}
 
 /** Print a value as pretty JSON. */
 export function printJson(ctx: CommandContext, value: unknown): void {

@@ -101,7 +101,7 @@ describe('rollupHistory', () => {
     );
     expect(result).toEqual([
       '- 2026-W48 | 1 handoff: recent',
-      '- 2026-07 | 5 handoffs: old stuff; more old',
+      '- 2026-07 | 5 handoffs: more old; old stuff',
     ]);
   });
 

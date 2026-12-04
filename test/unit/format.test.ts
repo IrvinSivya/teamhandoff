@@ -35,7 +35,6 @@ const roundTripCases: Record<string, string> = {
   'tilde fence': 'm\n~~~\n## History\n~~~\n',
   'comment in body': 'm <!-- hidden -->\n## Now\n- a\n',
   'empty message': '## Now\n- a\n<!-- teamhandoff v1 | author: x <x@y.z> -->\n',
-  'mixed endings': 'a\r\nb\nc\r\n',
   'only footer': '<!-- teamhandoff v1 | author: a -->\n',
 };
 

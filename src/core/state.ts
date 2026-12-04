@@ -25,18 +25,37 @@ export interface SessionState {
   nudged: boolean;
 }
 
+/** What `init` changed, so `uninstall` can revert exactly that and nothing else. */
 export interface InstallRecord {
-  createdAgentsMd: boolean;
-  createdClaudeMd: boolean;
-  /** Exact line we inserted into an existing CLAUDE.md, so uninstall removes only that. */
-  claudeImportAdded: boolean;
-  /** Files we appended a line to (husky hook files, lefthook-local.yml...). */
+  /** AGENTS.md: whether we created the file, and the exact text we appended. */
+  agentsMd: { created: boolean; inserted: string | null };
+  /** CLAUDE.md: whether we created the file, and the exact import line we inserted. */
+  claudeMd: { created: boolean; inserted: string | null };
+  /** How git hooks were installed. */
+  hookMode: 'config' | 'shim' | 'husky' | 'manual' | null;
+  /** Hook shim files we wrote, and where we moved the hook that was there before. */
+  shims: { file: string; previous: string | null }[];
+  /** Lines appended to existing files (husky hooks, .git/info/exclude, ...). */
   appendedLines: { file: string; line: string }[];
-  /** Files we created and should delete on uninstall (repo-relative or absolute). */
+  /** Files we created and delete on uninstall (absolute paths). */
   createdFiles: string[];
-  /** git config keys we set (local scope). */
+  /** Local git config keys we set. */
   gitConfigKeys: string[];
+  /** Agents configured by init. */
   agents: string[];
+}
+
+export function emptyInstallRecord(): InstallRecord {
+  return {
+    agentsMd: { created: false, inserted: null },
+    claudeMd: { created: false, inserted: null },
+    hookMode: null,
+    shims: [],
+    appendedLines: [],
+    createdFiles: [],
+    gitConfigKeys: [],
+    agents: [],
+  };
 }
 
 export interface State {
@@ -65,13 +84,20 @@ export function statePath(stateDir: string): string {
 
 /** Read state, returning defaults when the file is missing or unreadable. */
 export function readState(stateDir: string): State {
-  let raw: unknown;
+  const file = statePath(stateDir);
+  let text: string;
   try {
-    raw = JSON.parse(fs.readFileSync(statePath(stateDir), 'utf8'));
+    text = fs.readFileSync(file, 'utf8');
   } catch {
     return defaultState();
   }
-  return normalizeState(raw);
+  try {
+    return normalizeState(JSON.parse(text));
+  } catch {
+    // Keep the unreadable file so the install record isn't silently lost.
+    fs.copyFileSync(file, `${file}.corrupt-${Date.now()}`);
+    return defaultState();
+  }
 }
 
 /** Write state atomically. Prunes old sessions first. */
@@ -81,7 +107,27 @@ export function writeState(stateDir: string, state: State, now: Date = new Date(
   const temp = `${target}.${process.pid}.tmp`;
   const pruned = { ...state, sessions: pruneSessions(state.sessions, now) };
   fs.writeFileSync(temp, `${JSON.stringify(pruned, null, 2)}\n`);
-  fs.renameSync(temp, target);
+  renameWithRetry(temp, target);
+}
+
+/**
+ * On Windows, rename fails with EPERM/EBUSY while antivirus or another process has
+ * the target open. Retry briefly, then give up and remove the temp file.
+ */
+function renameWithRetry(from: string, to: string): void {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      fs.renameSync(from, to);
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (attempt >= 5 || (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES')) {
+        fs.rmSync(from, { force: true });
+        throw error;
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20 * (attempt + 1));
+    }
+  }
 }
 
 /** Read, change and write state in one step. */
@@ -107,16 +153,20 @@ export function pruneSessions(
 function normalizeState(raw: unknown): State {
   const state = defaultState();
   if (!isRecord(raw)) return state;
-  if (typeof raw.terminalSeen === 'string') state.terminalSeen = raw.terminalSeen;
-  if (typeof raw.agentSeen === 'string') state.agentSeen = raw.agentSeen;
+  // Commit ids reach git as arguments, so accept only hex (never something like "--exec").
+  if (isSha(raw.terminalSeen)) state.terminalSeen = raw.terminalSeen;
+  if (isSha(raw.agentSeen)) state.agentSeen = raw.agentSeen;
   if (Array.isArray(raw.pending)) {
-    state.pending = raw.pending.filter((item): item is string => typeof item === 'string');
+    state.pending = raw.pending.filter(
+      (item): item is string => typeof item === 'string' && /^[a-z0-9-]{1,40}$/.test(item),
+    );
   }
   if (isRecord(raw.sessions)) {
     for (const [id, session] of Object.entries(raw.sessions)) {
+      if (UNSAFE_KEYS.has(id)) continue;
       if (isRecord(session) && typeof session.startedAt === 'string') {
         state.sessions[id] = {
-          startHead: typeof session.startHead === 'string' ? session.startHead : null,
+          startHead: isSha(session.startHead) ? session.startHead : null,
           startedAt: session.startedAt,
           nudged: session.nudged === true,
         };
@@ -128,24 +178,45 @@ function normalizeState(raw: unknown): State {
 }
 
 function normalizeInstall(raw: Record<string, unknown>): InstallRecord {
+  const record = emptyInstallRecord();
   const strings = (value: unknown): string[] =>
     Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
-  const appended = Array.isArray(raw.appendedLines)
-    ? raw.appendedLines.flatMap((item) =>
-        isRecord(item) && typeof item.file === 'string' && typeof item.line === 'string'
-          ? [{ file: item.file, line: item.line }]
-          : [],
-      )
-    : [];
-  return {
-    createdAgentsMd: raw.createdAgentsMd === true,
-    createdClaudeMd: raw.createdClaudeMd === true,
-    claudeImportAdded: raw.claudeImportAdded === true,
-    appendedLines: appended,
-    createdFiles: strings(raw.createdFiles),
-    gitConfigKeys: strings(raw.gitConfigKeys),
-    agents: strings(raw.agents),
-  };
+  const fileEdit = (value: unknown): { created: boolean; inserted: string | null } =>
+    isRecord(value)
+      ? {
+          created: value.created === true,
+          inserted: typeof value.inserted === 'string' ? value.inserted : null,
+        }
+      : { created: false, inserted: null };
+  record.agentsMd = fileEdit(raw.agentsMd);
+  record.claudeMd = fileEdit(raw.claudeMd);
+  const modes = ['config', 'shim', 'husky', 'manual'] as const;
+  record.hookMode = modes.find((mode) => mode === raw.hookMode) ?? null;
+  if (Array.isArray(raw.shims)) {
+    record.shims = raw.shims.flatMap((item) =>
+      isRecord(item) && typeof item.file === 'string'
+        ? [{ file: item.file, previous: typeof item.previous === 'string' ? item.previous : null }]
+        : [],
+    );
+  }
+  if (Array.isArray(raw.appendedLines)) {
+    record.appendedLines = raw.appendedLines.flatMap((item) =>
+      isRecord(item) && typeof item.file === 'string' && typeof item.line === 'string'
+        ? [{ file: item.file, line: item.line }]
+        : [],
+    );
+  }
+  record.createdFiles = strings(raw.createdFiles);
+  record.gitConfigKeys = strings(raw.gitConfigKeys);
+  record.agents = strings(raw.agents);
+  return record;
+}
+
+/** Keys that would modify an object's prototype instead of adding a property. */
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function isSha(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{4,64}$/.test(value);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

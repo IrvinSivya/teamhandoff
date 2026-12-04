@@ -5,6 +5,7 @@
  * part of `user.email`. Slugs are lowercase `[a-z0-9-]` so they are safe as file
  * names on every OS and in git pathspecs.
  */
+import { UserError } from './errors.js';
 import { gitConfig } from './git.js';
 
 export type UserSource = 'teamhandoff.user' | 'user.name' | 'user.email';
@@ -29,6 +30,7 @@ const RESERVED_SLUGS = new Set([
   'prn',
   'aux',
   'nul',
+  'com0',
   'com1',
   'com2',
   'com3',
@@ -38,6 +40,7 @@ const RESERVED_SLUGS = new Set([
   'com7',
   'com8',
   'com9',
+  'lpt0',
   'lpt1',
   'lpt2',
   'lpt3',
@@ -76,21 +79,28 @@ export function validateSlug(slug: string): string | null {
   return null;
 }
 
-/** Resolve the current user's slug from git config. Throws if nothing usable is configured. */
+/**
+ * Resolve the current user's slug from git config. An explicit but invalid
+ * `teamhandoff.user` is an error rather than silently falling back, so nobody ends
+ * up writing to a file they didn't choose.
+ */
 export function resolveUser(cwd: string): ResolvedUser {
   const name = gitConfig('user.name', cwd);
   const email = gitConfig('user.email', cwd);
   const override = gitConfig('teamhandoff.user', cwd);
-
+  if (override !== null) {
+    const problem = validateSlug(override);
+    if (problem) throw new UserError(`git config teamhandoff.user: ${problem}`);
+    return { slug: override, source: 'teamhandoff.user', name, email };
+  }
   const candidates: [UserSource, string | null][] = [
-    ['teamhandoff.user', override],
     ['user.name', name ? slugify(name) : null],
     ['user.email', email ? slugify(email.split('@')[0] ?? '') : null],
   ];
   for (const [source, slug] of candidates) {
     if (slug && validateSlug(slug) === null) return { slug, source, name, email };
   }
-  throw new Error(
+  throw new UserError(
     'Could not work out your handoff name. Set one with: git config teamhandoff.user <name>',
   );
 }

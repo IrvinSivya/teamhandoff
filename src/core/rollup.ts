@@ -22,30 +22,50 @@ export type HistoryEntry =
   | { kind: 'month'; month: string; count: number; summary: string }
   | { kind: 'unknown'; raw: string };
 
-const HANDOFF_RE = /^- (\d{4}-\d{2}-\d{2})(?: ([0-9a-f]{4,40}))? \| (.+)$/;
+const HANDOFF_RE = /^- (\d{4}-\d{2}-\d{2})(?: ([0-9a-f]{4,64}))? \| (.+)$/;
 const WEEK_RE = /^- (\d{4}-W\d{2}) \| (?:(\d+) handoffs?: )?(.*)$/;
 const MONTH_RE = /^- (\d{4}-\d{2}) \| (?:(\d+) handoffs?: )?(.*)$/;
 
-/** Parse one History bullet. */
+/** True for a real calendar date in YYYY-MM-DD form (rejects 2026-02-30, 2026-13-01). */
+export function isValidDate(date: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  const parsed = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date;
+}
+
+/** True for an ISO week label that exists, e.g. 2026-W53 exists, 2025-W53 doesn't. */
+function isValidWeek(week: string): boolean {
+  const match = /^(\d{4})-W(\d{2})$/.exec(week);
+  if (!match) return false;
+  const n = Number(match[2]);
+  return n >= 1 && n <= 53 && isoWeek(weekThursday(week)) === week;
+}
+
+function isValidMonth(month: string): boolean {
+  const n = Number(month.slice(5, 7));
+  return /^\d{4}-\d{2}$/.test(month) && n >= 1 && n <= 12;
+}
+
+/** Parse one History bullet. Lines with impossible dates count as unknown. */
 export function parseHistoryLine(line: string): HistoryEntry {
   const trimmed = line.trim();
   const handoff = HANDOFF_RE.exec(trimmed);
-  if (handoff?.[1] && handoff[3] !== undefined) {
+  if (handoff?.[1] && handoff[3] !== undefined && isValidDate(handoff[1])) {
     const summary = handoff[3].trim();
     return {
       kind: 'handoff',
       date: handoff[1],
       sha: handoff[2] ?? null,
       summary,
-      reversed: summary.startsWith('REVERSED:'),
+      reversed: /^reversed:/i.test(summary),
     };
   }
   const week = WEEK_RE.exec(trimmed);
-  if (week?.[1]) {
+  if (week?.[1] && isValidWeek(week[1])) {
     return { kind: 'week', week: week[1], count: Number(week[2] ?? 1), summary: week[3] ?? '' };
   }
   const month = MONTH_RE.exec(trimmed);
-  if (month?.[1]) {
+  if (month?.[1] && isValidMonth(month[1])) {
     return {
       kind: 'month',
       month: month[1],
@@ -113,8 +133,10 @@ export function rollupHistory(lines: readonly string[], today: string): string[]
   const months = new Map<string, { count: number; summaries: string[] }>();
   const unknown: HistoryEntry[] = [];
 
+  // "The last 10 handoffs" means the 10 newest by date, even if the file is out of order.
+  const byDate = sortNewestFirst(entries.filter((e) => e.kind !== 'unknown'));
   let handoffsSeen = 0;
-  for (const entry of entries) {
+  for (const entry of [...byDate, ...entries.filter((e) => e.kind === 'unknown')]) {
     if (entry.kind === 'handoff' && entry.reversed) {
       kept.push(entry);
     } else if (entry.kind === 'handoff') {
@@ -156,14 +178,19 @@ export function rollupHistory(lines: readonly string[], today: string): string[]
   return capHistory(result);
 }
 
-/** Drop the oldest non-REVERSED lines until History fits its 100-line cap. */
+/**
+ * Drop the oldest rolled-up or per-handoff lines until History fits its 100-line
+ * cap. REVERSED lines and unrecognized lines are never dropped: unrecognized lines
+ * are for the author to fix (lint reports them), not for us to delete.
+ */
 function capHistory(lines: string[]): string[] {
   const result = [...lines];
   for (let i = result.length - 1; result.length > MAX_HISTORY_LINES && i >= 0; i--) {
     const entry = parseHistoryLine(result[i] ?? '');
-    if (!(entry.kind === 'handoff' && entry.reversed)) result.splice(i, 1);
+    const protectedLine = entry.kind === 'unknown' || (entry.kind === 'handoff' && entry.reversed);
+    if (!protectedLine) result.splice(i, 1);
   }
-  return result.slice(0, MAX_HISTORY_LINES);
+  return result;
 }
 
 /**

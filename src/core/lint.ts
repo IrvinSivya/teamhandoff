@@ -28,6 +28,8 @@ import {
   MAX_HANDOFF_LINES,
   MAX_HISTORY_LINES,
 } from './rollup.js';
+import { FenceTracker, isSetextUnderline, parseAtxHeading } from './markdown.js';
+import { isValidDate } from './rollup.js';
 import { findSecrets } from './secrets.js';
 
 export type Severity = 'error' | 'signal' | 'warning';
@@ -49,12 +51,31 @@ export const LIMITS = {
   history: MAX_HISTORY_LINES,
 } as const;
 
-/** `- YYYY-MM-DD | decision | reason | short-sha` (sha may be `-` before the first commit). */
-export const DECISION_RE =
-  /^- \d{4}-\d{2}-\d{2} \| [^|]*\S[^|]* \| [^|]*\S[^|]* \| (?:[0-9a-f]{7,40}|-)$/;
+/** Longest line lint accepts. Longer lines are almost certainly pasted output or an attack. */
+export const MAX_LINE_LENGTH = 1000;
 
-const ANY_HEADING_RE = /^#{1,6} /;
-const FENCE_RE = /^\s*(```|~~~)/;
+/**
+ * True for `- YYYY-MM-DD | decision | reason | short-sha` (sha may be `-` before the
+ * first commit). Checked by splitting, not one big regex: a regex with repeated
+ * `[^|]*` groups backtracks catastrophically on a long crafted line.
+ */
+export function isDecisionLine(line: string): boolean {
+  if (!line.startsWith('- ')) return false;
+  const fields = line.slice(2).split(' | ');
+  if (fields.length !== 4) return false;
+  const [date = '', decision = '', reason = '', sha = ''] = fields;
+  return (
+    isValidDate(date) &&
+    decision.trim() !== '' &&
+    reason.trim() !== '' &&
+    /^(?:[0-9a-f]{4,64}|-)$/.test(sha)
+  );
+}
+
+/** Raw HTML that renders invisibly on GitHub, and markdown link reference definitions. */
+const HIDDEN_HTML_RE =
+  /<(?:details|div|span|p|img|svg|style|picture|source)\b|\bhidden\b\s*(?:=|>)/i;
+const LINK_REFERENCE_RE = /^ {0,3}\[[^\]]{0,200}\]:\s/;
 
 export interface LintOptions {
   /** Today's date as YYYY-MM-DD, used for week-age signals. */
@@ -69,6 +90,7 @@ export function lintHandoff(text: string, options: LintOptions): LintIssue[] {
     ...checkMessage(doc),
     ...checkSections(doc),
     ...checkStrayHeadings(doc),
+    ...checkLines(doc),
     ...checkCaps(doc, text),
     ...checkDecisions(doc),
     ...checkHistory(doc, options.today),
@@ -182,14 +204,46 @@ function checkSections(doc: Handoff): LintIssue[] {
 /** Headings other than the four known ones would confuse readers and the parser. */
 function checkStrayHeadings(doc: Handoff): LintIssue[] {
   const issues: LintIssue[] = [];
-  let inFence = false;
+  const fences = new FenceTracker();
+  let previous = '';
   forEachBodyLine(doc, (line, lineNumber) => {
-    if (FENCE_RE.test(line)) inFence = !inFence;
-    if (!inFence && ANY_HEADING_RE.test(line)) {
+    const inFence = fences.next(line);
+    const atx = inFence ? null : parseAtxHeading(line);
+    const setext =
+      !inFence && isSetextUnderline(line) && previous.trim() !== '' && !/^\s*[-*+] /.test(previous);
+    if (atx || setext) {
       issues.push({
         code: 'UNKNOWN_HEADING',
         severity: 'error',
-        message: `unexpected heading "${line.trim()}"; only Now, Next for you, Decisions in force and History are allowed`,
+        message: `unexpected heading "${(atx ? line : previous).trim().slice(0, 80)}"; only Now, Next for you, Decisions in force and History are allowed`,
+        line: atx ? lineNumber : lineNumber - 1,
+      });
+    }
+    previous = inFence ? '' : line;
+  });
+  return issues;
+}
+
+/**
+ * Per-line checks: overlong lines, and content that is invisible when GitHub renders
+ * the file (raw HTML, comments, link reference definitions). Agents read the raw
+ * text, so hidden content is a way to show an agent something a reviewer can't see.
+ */
+function checkLines(doc: Handoff): LintIssue[] {
+  const issues: LintIssue[] = [];
+  forEachBodyLine(doc, (line, lineNumber) => {
+    if (line.length > MAX_LINE_LENGTH) {
+      issues.push({
+        code: 'LINE_TOO_LONG',
+        severity: 'error',
+        message: `line is ${line.length} characters (max ${MAX_LINE_LENGTH})`,
+        line: lineNumber,
+      });
+    } else if (line.includes('<!--') || HIDDEN_HTML_RE.test(line) || LINK_REFERENCE_RE.test(line)) {
+      issues.push({
+        code: 'HIDDEN_CONTENT',
+        severity: 'warning',
+        message: 'HTML, comments or link definitions are hidden when rendered; write plain text',
         line: lineNumber,
       });
     }
@@ -237,7 +291,7 @@ function checkCaps(doc: Handoff, text: string): LintIssue[] {
 function checkDecisions(doc: Handoff): LintIssue[] {
   const issues: LintIssue[] = [];
   forEachItem(doc, 'decisions', (item, line) => {
-    if (!DECISION_RE.test(item)) {
+    if (!isDecisionLine(item)) {
       issues.push({
         code: 'DECISION_FORMAT',
         severity: 'error',
@@ -279,6 +333,7 @@ function checkHistory(doc: Handoff, today: string): LintIssue[] {
       message: `history has ${oldWeeks} week lines older than 8 weeks; run \`teamhandoff lint --fix\``,
     });
   }
+  // Order is checked on per-handoff lines only; week and month lines are placed by rollup.
   const dates = entries.flatMap((entry) => (entry.kind === 'handoff' ? [entry.date] : []));
   if (dates.some((date, i) => i > 0 && date > (dates[i - 1] ?? date))) {
     issues.push({

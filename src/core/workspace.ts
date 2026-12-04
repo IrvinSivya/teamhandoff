@@ -29,7 +29,7 @@ export function openWorkspace(cwd: string): Workspace {
 
 /** Short sha of HEAD, or null in a repo with no commits yet. */
 export function shortHead(cwd: string): string | null {
-  return tryGit(['rev-parse', '--short', 'HEAD'], { cwd });
+  return tryGit(['rev-parse', '--short=7', 'HEAD'], { cwd });
 }
 
 /** Full sha of HEAD, or null in a repo with no commits yet. */

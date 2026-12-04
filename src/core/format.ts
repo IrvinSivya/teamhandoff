@@ -5,11 +5,14 @@
  * "## Now", "## Next for you", "## Decisions in force", "## History", then a footer
  * HTML comment on the last non-empty line.
  *
- * The parser is lossless: `serialize(parse(text)) === text` for any input, because
- * it keeps raw lines and only recognizes the four known headings (at column 0,
- * outside code fences). Edits go through the `with*` helpers, which rewrite only
+ * The parser is lossless for files with one line-ending style (LF or CRLF):
+ * `serialize(parse(text)) === text`, because it keeps raw lines and only recognizes
+ * the four known `##` headings outside code fences. Mixed line endings are read
+ * correctly and written back with the majority style. A leading BOM is kept. Edits go through the `with*` helpers, which rewrite only
  * the part they change in canonical form. Validation lives in lint.ts, not here.
  */
+
+import { FenceTracker, parseAtxHeading } from './markdown.js';
 
 export type SectionKey = 'now' | 'next' | 'decisions' | 'history';
 
@@ -49,6 +52,8 @@ export interface Section {
 
 export interface Handoff {
   eol: '\n' | '\r\n';
+  /** True when the file started with a UTF-8 byte order mark (Windows Notepad adds one). */
+  bom: boolean;
   /** Lines before the first recognized section: the human message area. */
   preamble: string[];
   sections: Section[];
@@ -58,8 +63,7 @@ export interface Handoff {
 }
 
 const FOOTER_RE = /^<!-- teamhandoff v(\d+) \| (.*) -->$/;
-const FENCE_RE = /^\s*(```|~~~)/;
-const HEADING_RE = /^## (.+?)\s*$/;
+const BOM = '\uFEFF';
 
 /** Map a heading title (case-insensitive) to its section key. */
 function sectionKeyForTitle(title: string): SectionKey | null {
@@ -72,8 +76,11 @@ function sectionKeyForTitle(title: string): SectionKey | null {
 
 /** Parse a handoff file. Never throws; malformed content is reported by lint. */
 export function parseHandoff(text: string): Handoff {
-  const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  const lines = text.split(eol);
+  const bom = text.startsWith(BOM);
+  const content = bom ? text.slice(BOM.length) : text;
+  const lines = content.split(/\r?\n/);
+  const crlf = (content.match(/\r\n/g) ?? []).length;
+  const eol = crlf > 0 && crlf >= lines.length - 1 - crlf ? '\r\n' : '\n';
 
   const lastContent = findLastIndex(lines, (line) => line.trim() !== '');
   const footerLine = lastContent >= 0 ? lines[lastContent] : undefined;
@@ -85,12 +92,12 @@ export function parseHandoff(text: string): Handoff {
 
   const preamble: string[] = [];
   const sections: Section[] = [];
-  let inFence = false;
+  const fences = new FenceTracker();
   for (const line of body) {
     const current = sections.at(-1);
-    if (FENCE_RE.test(line)) inFence = !inFence;
-    const heading = inFence ? null : HEADING_RE.exec(line);
-    const key = heading?.[1] ? sectionKeyForTitle(heading[1]) : null;
+    const inFence = fences.next(line);
+    const heading = inFence ? null : parseAtxHeading(line);
+    const key = heading?.level === 2 ? sectionKeyForTitle(heading.title) : null;
     if (key) {
       sections.push({ key, heading: line, body: [] });
     } else if (current) {
@@ -99,17 +106,17 @@ export function parseHandoff(text: string): Handoff {
       preamble.push(line);
     }
   }
-  return { eol, preamble, sections, footer, tail };
+  return { eol, bom, preamble, sections, footer, tail };
 }
 
-/** Serialize back to text. Exact inverse of parseHandoff for unmodified input. */
+/** Serialize back to text. Exact inverse of parseHandoff for single-style input. */
 export function serializeHandoff(doc: Handoff): string {
   const lines = [
     ...doc.preamble,
     ...doc.sections.flatMap((section) => [section.heading, ...section.body]),
     ...doc.tail,
   ];
-  return lines.join(doc.eol);
+  return (doc.bom ? BOM : '') + lines.join(doc.eol);
 }
 
 /** Parse a footer line, or return null if it isn't a teamhandoff footer. */
@@ -203,7 +210,7 @@ export interface HandoffContent {
 
 /** Build a canonical handoff file from content. */
 export function createHandoff(content: HandoffContent): Handoff {
-  let doc: Handoff = { eol: '\n', preamble: [], sections: [], footer: null, tail: [] };
+  let doc: Handoff = { eol: '\n', bom: false, preamble: [], sections: [], footer: null, tail: [] };
   doc = withMessage(doc, content.message);
   for (const key of SECTION_ORDER) doc = withItems(doc, key, content[key]);
   return withFooter(doc, content.footer);
