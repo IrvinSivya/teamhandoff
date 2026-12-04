@@ -1,0 +1,136 @@
+/**
+ * Handlers for git hook events: post-merge / post-rewrite (pull), pre-push, and the
+ * merge driver. Each returns an exit code and never throws: on an internal error it
+ * prints a warning and lets git continue (SPEC 8.2 step 6).
+ */
+import fs from 'node:fs';
+import { formatCatchup, collectNotes } from '../core/catchup.js';
+import { localDate } from '../core/edit.js';
+import { gitConfig, runGit, tryGit } from '../core/git.js';
+import { mergeHandoffs } from '../core/merge.js';
+import { checkPush, parsePrePushInput } from '../core/staleness.js';
+import { readState, writeState } from '../core/state.js';
+import { changedTeammates, commitExists } from '../core/teammates.js';
+import { fullHead, openWorkspace } from '../core/workspace.js';
+import type { CommandContext } from '../commands/types.js';
+import { agentEnvMarker, isSkipped } from './env.js';
+
+export type PrePushMode = 'auto' | 'warn' | 'off';
+
+/** Text fed back to an agent (or shown to a human) when the handoff is stale (SPEC 8.1). */
+export function staleReason(handoffRel: string): string {
+  return `Update ${handoffRel} (message, Now, Next for you, History line, any decisions), run \`teamhandoff lint\`, commit it, then push again.`;
+}
+
+/** Run a handler, turning any internal error into a warning and exit 0. */
+export async function failOpen(
+  ctx: CommandContext,
+  what: string,
+  handler: () => number | Promise<number>,
+): Promise<number> {
+  try {
+    return await handler();
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    ctx.stderr(`teamhandoff: ${what} skipped after an internal error: ${message}\n`);
+    return 0;
+  }
+}
+
+/**
+ * After a pull: print changed teammates' messages, mark them pending for the agent.
+ * `post-rewrite amend` is ignored; `post-rewrite rebase` and `post-merge` both land here.
+ */
+export function handlePull(ctx: CommandContext, event: string, args: readonly string[]): number {
+  if (isSkipped(ctx.env)) return 0;
+  if (event === 'post-rewrite' && args[0] !== 'rebase') return 0;
+  const workspace = openWorkspace(ctx.cwd);
+  const root = workspace.repo.root;
+  const head = fullHead(root);
+  if (!head) return 0;
+  const state = readState(workspace.repo.stateDir);
+  const from =
+    state.terminalSeen && commitExists(root, state.terminalSeen)
+      ? state.terminalSeen
+      : tryGit(['rev-parse', '--verify', '-q', 'ORIG_HEAD'], { cwd: root });
+  const authors = from ? changedTeammates(root, from, head, workspace.user.slug) : [];
+  ctx.stdout(formatCatchup(collectNotes(root, authors, head)));
+  writeState(workspace.repo.stateDir, {
+    ...state,
+    terminalSeen: head,
+    pending: [...new Set([...state.pending, ...authors])].sort(),
+  });
+  return 0;
+}
+
+/** Read the pre-push mode from git config, defaulting to auto. */
+export function prePushMode(root: string): PrePushMode {
+  const value = gitConfig('teamhandoff.prePush', root);
+  return value === 'warn' || value === 'off' ? value : 'auto';
+}
+
+/** Hook for headless writing (M4). Returns an exit code, or null when unavailable. */
+export type AutoWriter = (
+  ctx: CommandContext,
+  uncovered: readonly string[],
+) => Promise<number | null>;
+
+/**
+ * pre-push (SPEC 8.2): allow fresh pushes silently; for stale ones, warn, or in
+ * `auto` mode write the handoff and ask for a second push. Inside an agent, tell
+ * the agent to write it (SPEC change 10).
+ */
+export async function handlePrePush(
+  ctx: CommandContext,
+  stdin: string,
+  autoWrite?: AutoWriter,
+): Promise<number> {
+  if (isSkipped(ctx.env)) return 0;
+  const workspace = openWorkspace(ctx.cwd);
+  const root = workspace.repo.root;
+  const mode = prePushMode(root);
+  if (mode === 'off' || !fs.existsSync(workspace.handoffFile)) return 0;
+  const result = checkPush(
+    root,
+    parsePrePushInput(stdin),
+    workspace.handoffRel,
+    workspace.user.email,
+  );
+  if (!result.stale) return 0;
+
+  if (agentEnvMarker(ctx.env)) {
+    ctx.stderr(`teamhandoff: handoff is stale. ${staleReason(workspace.handoffRel)}\n`);
+    return 1;
+  }
+  if (mode === 'auto' && autoWrite) {
+    const code = await autoWrite(ctx, result.uncovered);
+    if (code !== null) return code;
+  }
+  ctx.stderr(
+    `teamhandoff: ${workspace.handoffRel} wasn't updated for ${result.uncovered.length} commit(s). ` +
+      `Consider: teamhandoff write (or set teamhandoff.prePush=off)\n`,
+  );
+  return 0;
+}
+
+/**
+ * Merge driver: `merge-driver <base> <ours> <theirs> <path>`. Writes the result into
+ * <ours>. On any failure, falls back to git's own three-way merge (conflict markers).
+ */
+export function handleMergeDriver(ctx: CommandContext, args: readonly string[]): number {
+  const [base, ours, theirs] = args;
+  if (!base || !ours || !theirs) return 1;
+  try {
+    const merged = mergeHandoffs(
+      fs.readFileSync(base, 'utf8'),
+      fs.readFileSync(ours, 'utf8'),
+      fs.readFileSync(theirs, 'utf8'),
+      localDate(ctx.now),
+    );
+    fs.writeFileSync(ours, merged);
+    return 0;
+  } catch {
+    const result = runGit(['merge-file', ours, base, theirs], { cwd: ctx.cwd });
+    return result.status ?? 1;
+  }
+}

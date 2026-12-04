@@ -2,14 +2,32 @@
  * Command registry and dispatcher. `main` is pure apart from the injected context,
  * so tests run the whole CLI in-process. The executable entry point is bin.ts.
  */
+import { catchupCommand } from './commands/catchup.js';
+import { checkCommand } from './commands/check.js';
 import { decideCommand } from './commands/decide.js';
+import { doctorCommand } from './commands/doctor.js';
+import { hookCommand } from './commands/hook.js';
+import { initCommand } from './commands/init.js';
 import { lintCommand } from './commands/lint.js';
-import { UsageError, type Command, type CommandContext } from './commands/types.js';
+import { type Command, type CommandContext } from './commands/types.js';
+import { statusCommand } from './commands/status.js';
+import { uninstallCommand } from './commands/uninstall.js';
 import { whoamiCommand } from './commands/whoami.js';
-import { NotARepoError } from './core/paths.js';
+import { UserError } from './core/errors.js';
 import { VERSION } from './version.js';
 
-export const COMMANDS: readonly Command[] = [whoamiCommand, lintCommand, decideCommand];
+export const COMMANDS: readonly Command[] = [
+  initCommand,
+  uninstallCommand,
+  statusCommand,
+  catchupCommand,
+  decideCommand,
+  lintCommand,
+  checkCommand,
+  whoamiCommand,
+  doctorCommand,
+  hookCommand,
+];
 
 function overview(): string {
   const width = Math.max(...COMMANDS.map((c) => c.name.length));
@@ -48,7 +66,7 @@ export async function main(argv: readonly string[], ctx: CommandContext): Promis
   try {
     return await command.run(rest, ctx);
   } catch (error) {
-    if (error instanceof UsageError || error instanceof NotARepoError) {
+    if (error instanceof UserError) {
       ctx.stderr(`teamhandoff ${name}: ${error.message}\n`);
       return 2;
     }
