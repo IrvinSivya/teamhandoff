@@ -1,0 +1,10 @@
+dist/
+coverage/
+node_modules/
+package-lock.json
+docs/research/
+SPEC.md
+PLAN.md
+test/fixtures/
+.teamhandoff/
+bench/results/

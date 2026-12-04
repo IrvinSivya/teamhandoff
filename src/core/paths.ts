@@ -1,0 +1,67 @@
+/**
+ * Where things live.
+ *
+ * - Handoff files: `<repo>/.teamhandoff/<user>.md` (committed, shared).
+ * - Local state, hooks runtime: `<git common dir>/teamhandoff/` (never committed).
+ *   The common dir is shared by all worktrees of a clone; `--git-path` would give a
+ *   per-worktree folder instead (SPEC change 6).
+ */
+import path from 'node:path';
+import { git } from './git.js';
+
+/** The committed folder that holds one handoff file per author. */
+export const HANDOFF_DIR = '.teamhandoff';
+
+export interface RepoPaths {
+  /** Absolute path of the work tree root. */
+  root: string;
+  /** Absolute path of the git common dir (the main `.git` folder). */
+  commonDir: string;
+  /** Absolute path of teamhandoff's local folder inside the common dir. */
+  stateDir: string;
+}
+
+/** Error for commands that need a git work tree. */
+export class NotARepoError extends Error {
+  constructor(cwd: string) {
+    super(`Not inside a git work tree: ${cwd}`);
+    this.name = 'NotARepoError';
+  }
+}
+
+/** Resolve repo paths from any directory inside a work tree. */
+export function resolveRepo(cwd: string): RepoPaths {
+  let out: string;
+  try {
+    out = git(['rev-parse', '--path-format=absolute', '--show-toplevel', '--git-common-dir'], {
+      cwd,
+    });
+  } catch {
+    throw new NotARepoError(cwd);
+  }
+  const [root, commonDir] = out.split(/\r?\n/);
+  if (!root || !commonDir) throw new NotARepoError(cwd);
+  const normalizedRoot = path.resolve(root);
+  const normalizedCommon = path.resolve(commonDir);
+  return {
+    root: normalizedRoot,
+    commonDir: normalizedCommon,
+    stateDir: path.join(normalizedCommon, 'teamhandoff'),
+  };
+}
+
+/** Repo-relative path with forward slashes, as git expects in pathspecs. */
+export function handoffRelPath(user: string): string {
+  return `${HANDOFF_DIR}/${user}.md`;
+}
+
+/** Absolute filesystem path of a user's handoff file. */
+export function handoffAbsPath(root: string, user: string): string {
+  return path.join(root, HANDOFF_DIR, `${user}.md`);
+}
+
+/** Extract the author slug from a repo-relative handoff path, or null if it isn't one. */
+export function authorFromRelPath(relPath: string): string | null {
+  const match = /^\.teamhandoff\/([^/]+)\.md$/.exec(relPath);
+  return match?.[1] ?? null;
+}

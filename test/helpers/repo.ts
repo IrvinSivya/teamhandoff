@@ -1,0 +1,99 @@
+/**
+ * Helpers for tests that need real git repositories: temp repos with a fixed
+ * identity, a bare "remote", and an in-process CLI runner that captures output.
+ */
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { main } from '../../src/cli.js';
+import { git } from '../../src/core/git.js';
+
+export interface Identity {
+  name: string;
+  email: string;
+}
+
+export const ALEX: Identity = { name: 'Alex Kim', email: 'alex@example.com' };
+export const BLAIR: Identity = { name: 'Blair Ode', email: 'blair@example.com' };
+
+const created: string[] = [];
+
+/** A fresh temp directory, removed by cleanupTempDirs(). */
+export function tempDir(prefix = 'th-'): string {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
+  created.push(dir);
+  return dir;
+}
+
+export function cleanupTempDirs(): void {
+  while (created.length) fs.rmSync(created.pop() ?? '', { recursive: true, force: true });
+}
+
+/** Environment that isolates git from the developer's global config and hooks. */
+export function isolatedGitEnv(home: string): Record<string, string> {
+  return {
+    HOME: home,
+    USERPROFILE: home,
+    XDG_CONFIG_HOME: path.join(home, '.config'),
+    GIT_CONFIG_NOSYSTEM: '1',
+    GIT_CONFIG_GLOBAL: path.join(home, '.gitconfig'),
+    GIT_AUTHOR_DATE: '',
+    GIT_COMMITTER_DATE: '',
+  };
+}
+
+/** Init a repo on branch main with the given identity and one initial commit. */
+export function initRepo(identity: Identity, dir = tempDir('th-repo-')): string {
+  git(['init', '-q', '-b', 'main', dir], { cwd: dir });
+  setIdentity(dir, identity);
+  git(['config', 'commit.gpgsign', 'false'], { cwd: dir });
+  fs.writeFileSync(path.join(dir, 'README.md'), '# demo\n');
+  commitAll(dir, 'initial commit');
+  return dir;
+}
+
+export function setIdentity(dir: string, identity: Identity): void {
+  git(['config', 'user.name', identity.name], { cwd: dir });
+  git(['config', 'user.email', identity.email], { cwd: dir });
+}
+
+export function writeFile(dir: string, rel: string, content: string): void {
+  const full = path.join(dir, rel);
+  fs.mkdirSync(path.dirname(full), { recursive: true });
+  fs.writeFileSync(full, content);
+}
+
+export function readFile(dir: string, rel: string): string {
+  return fs.readFileSync(path.join(dir, rel), 'utf8');
+}
+
+export function commitAll(dir: string, message: string): string {
+  git(['add', '-A'], { cwd: dir });
+  git(['commit', '-q', '--allow-empty', '-m', message], { cwd: dir });
+  return git(['rev-parse', 'HEAD'], { cwd: dir });
+}
+
+export interface CliResult {
+  code: number;
+  stdout: string;
+  stderr: string;
+}
+
+/** Run the CLI in-process against a directory. */
+export async function runCli(
+  argv: string[],
+  cwd: string,
+  options: { stdin?: string; env?: NodeJS.ProcessEnv; now?: Date } = {},
+): Promise<CliResult> {
+  let stdout = '';
+  let stderr = '';
+  const code = await main(argv, {
+    cwd,
+    env: options.env ?? {},
+    now: options.now ?? new Date('2026-12-03T12:00:00'),
+    stdout: (text) => (stdout += text),
+    stderr: (text) => (stderr += text),
+    readStdin: () => Promise.resolve(options.stdin ?? ''),
+  });
+  return { code, stdout, stderr };
+}
