@@ -11,6 +11,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { folderWarnings } from '../core/catchup.js';
 import { buildContext, type TeammateUpdate } from '../core/context.js';
 import { gitConfig, tryGit } from '../core/git.js';
 import { checkHead } from '../core/staleness.js';
@@ -27,6 +28,7 @@ import {
 } from '../core/teammates.js';
 import { fullHead, openWorkspace, type Workspace } from '../core/workspace.js';
 import type { HookDecision, ParsedEvent } from '../agents/types.js';
+import { tamperWarnings } from '../core/tamper.js';
 import { isSkipped } from './env.js';
 import { prePushMode, staleReason } from './git-events.js';
 import { claimOnce } from './once.js';
@@ -74,13 +76,16 @@ export function handleSessionStart(ctx: AgentHookContext, event: ParsedEvent): H
         sha: lastCommitFor(root, author, head),
         before: since ? handoffAt(root, since, author) : null,
         after,
-        warnings: ctx.warningsFor?.(workspace, author) ?? [],
+        warnings: ctx.warningsFor?.(workspace, author) ?? tamperWarnings(root, author, head, since),
       },
     ];
   });
-  const warnings = instructionFilesInWorkTree(root).map(
-    (file) => `WARNING: ${sanitizeForDisplay(instructionFileWarning(file))}`,
-  );
+  const warnings = [
+    ...instructionFilesInWorkTree(root).map(
+      (file) => `WARNING: ${sanitizeForDisplay(instructionFileWarning(file))}`,
+    ),
+    ...folderWarnings(root, workspace.user.slug, head, since).map((w) => `WARNING: ${w}`),
+  ];
   const text = [ctx.sessionPrefix ?? '', ...warnings, buildContext(updates)]
     .filter(Boolean)
     .join('\n\n');

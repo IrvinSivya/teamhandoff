@@ -1,5 +1,6 @@
 /** `teamhandoff catchup`: print teammates' new messages (same output as after a pull). */
-import { collectNotes, formatCatchup } from '../core/catchup.js';
+import { tamperWarnings } from '../core/tamper.js';
+import { collectNotes, folderWarnings, formatCatchup } from '../core/catchup.js';
 import { readState, updateState } from '../core/state.js';
 import { changedTeammates, commitExists, teammatesInWorkTree } from '../core/teammates.js';
 import { fullHead, openWorkspace } from '../core/workspace.js';
@@ -32,7 +33,11 @@ Examples:
     const authors = since
       ? changedTeammates(root, since, head, workspace.user.slug)
       : teammatesInWorkTree(root, workspace.user.slug);
-    const output = formatCatchup(collectNotes(root, authors, head), Number.POSITIVE_INFINITY);
+    const warn = (author: string) => tamperWarnings(root, author, head, since);
+    for (const warning of folderWarnings(root, workspace.user.slug, head, since)) {
+      ctx.stdout(`WARNING: ${warning}\n`);
+    }
+    const output = formatCatchup(collectNotes(root, authors, head, warn), Number.POSITIVE_INFINITY);
     ctx.stdout(output || 'No new teammate handoffs.\n');
     updateState(workspace.repo.stateDir, (s) => ({ ...s, terminalSeen: head }));
     return Promise.resolve(0);

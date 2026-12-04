@@ -6,7 +6,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseHandoff, type Handoff } from './format.js';
 import { tryGit } from './git.js';
-import { authorFromRelPath, HANDOFF_DIR, handoffRelPath, isAgentInstructionFile } from './paths.js';
+import {
+  authorFromRelPath,
+  HANDOFF_DIR,
+  handoffRelPath,
+  isAgentInstructionFile,
+  isOddHandoffPath,
+} from './paths.js';
 
 export interface TeammateFile {
   author: string;
@@ -41,6 +47,17 @@ export function instructionFilesInWorkTree(root: string): string[] {
   const dir = path.join(root, HANDOFF_DIR);
   if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir).filter(isAgentInstructionFile).sort();
+}
+
+/** Committed paths in the handoff folder, in any letter case, that aren't valid names. */
+export function oddHandoffPaths(root: string): string[] {
+  // ls-files reads the index (what was just checked out) and understands :(icase).
+  const out = tryGit(['ls-files', '-z', '--', `:(icase)${HANDOFF_DIR}/`], { cwd: root });
+  if (!out) return [];
+  return out
+    .split('\0')
+    .filter((rel) => rel && isOddHandoffPath(rel))
+    .sort();
 }
 
 /** All authors with a handoff file in the work tree, excluding `self`. */

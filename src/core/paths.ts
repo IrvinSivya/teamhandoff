@@ -60,12 +60,37 @@ export function handoffAbsPath(root: string, user: string): string {
   return path.join(root, HANDOFF_DIR, `${user}.md`);
 }
 
-/** Extract the author slug from a repo-relative handoff path, or null if it isn't one. */
+/**
+ * Extract the author slug from a repo-relative handoff path, or null if it isn't one.
+ * Only lowercase slugs count: `.teamhandoff/Alex-Kim.md` would overwrite
+ * `alex-kim.md` on macOS and Windows, so it is reported (oddHandoffPath), not read.
+ */
 export function authorFromRelPath(relPath: string): string | null {
-  const match = /^\.teamhandoff\/([^/]+)\.md$/.exec(relPath);
+  const match = /^\.teamhandoff\/([a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\.md$/.exec(relPath);
   const name = match?.[1];
   if (!name || isAgentInstructionFile(`${name}.md`)) return null;
   return name;
+}
+
+/**
+ * True for a committed path in the handoff folder (in any letter case) that isn't a
+ * valid handoff file name: a variant such as `.TEAMHANDOFF/alex-kim.md` or
+ * `.teamhandoff/Alex-Kim.md`, which can replace a teammate's file on checkout, or a
+ * file in a subfolder. Instruction-named files have their own warning; other kinds
+ * of file (not .md) in the folder itself are left alone.
+ */
+export function isOddHandoffPath(relPath: string): boolean {
+  const lower = relPath.toLowerCase();
+  if (!lower.startsWith(`${HANDOFF_DIR}/`)) return false;
+  const name = relPath.slice(HANDOFF_DIR.length + 1);
+  if (!relPath.startsWith(`${HANDOFF_DIR}/`) || name.includes('/')) return true;
+  if (!lower.endsWith('.md') || isAgentInstructionFile(name)) return false;
+  return authorFromRelPath(relPath) === null;
+}
+
+/** Warning for an odd path found in the handoff folder. */
+export function oddHandoffPathWarning(relPath: string): string {
+  return `${relPath} isn't a valid handoff file name (lowercase letters, digits and dashes, directly in ${HANDOFF_DIR}/). On macOS and Windows it can overwrite a teammate's file. Don't trust it; ask whoever added it to remove it.`;
 }
 
 /**

@@ -4,8 +4,9 @@
  * prints a warning and lets git continue (SPEC 8.2 step 6).
  */
 import fs from 'node:fs';
-import { formatCatchup, collectNotes } from '../core/catchup.js';
+import { collectNotes, folderWarnings, formatCatchup } from '../core/catchup.js';
 import { localDate } from '../core/edit.js';
+import { tamperWarnings } from '../core/tamper.js';
 import { gitConfig, runGit, tryGit } from '../core/git.js';
 import { mergeHandoffs } from '../core/merge.js';
 import { checkPush, parsePrePushInput } from '../core/staleness.js';
@@ -59,7 +60,12 @@ export function handlePull(ctx: CommandContext, event: string, args: readonly st
   for (const file of instructionFilesInWorkTree(root)) {
     ctx.stdout(`teamhandoff: WARNING: ${sanitizeForDisplay(instructionFileWarning(file))}\n`);
   }
-  ctx.stdout(formatCatchup(collectNotes(root, authors, head)));
+  for (const warning of folderWarnings(root, workspace.user.slug, head, from)) {
+    ctx.stdout(`teamhandoff: WARNING: ${warning}\n`);
+  }
+  // Tamper warnings for edits in what was just pulled.
+  const warn = (author: string) => tamperWarnings(root, author, head, from);
+  ctx.stdout(formatCatchup(collectNotes(root, authors, head, warn)));
   updateState(workspace.repo.stateDir, (s) => ({
     ...s,
     terminalSeen: head,

@@ -13,6 +13,7 @@ import { lintCommand } from './commands/lint.js';
 import { type Command, type CommandContext } from './commands/types.js';
 import { statusCommand } from './commands/status.js';
 import { uninstallCommand } from './commands/uninstall.js';
+import { verifyCommand } from './commands/verify.js';
 import { whoamiCommand } from './commands/whoami.js';
 import { UserError } from './core/errors.js';
 import { VERSION } from './version.js';
@@ -26,6 +27,7 @@ export const COMMANDS: readonly Command[] = [
   writeCommand,
   lintCommand,
   checkCommand,
+  verifyCommand,
   whoamiCommand,
   doctorCommand,
   hookCommand,

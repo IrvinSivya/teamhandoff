@@ -1,5 +1,6 @@
-/** `teamhandoff status`: who has handoffs, when they last changed, and your staleness. */
+/** `teamhandoff status`: who has handoffs, when they last changed, tamper warnings, and your staleness. */
 import { checkHead } from '../core/staleness.js';
+import { tamperWarnings } from '../core/tamper.js';
 import { readState } from '../core/state.js';
 import { teammatesInWorkTree } from '../core/teammates.js';
 import { tryGit } from '../core/git.js';
@@ -33,6 +34,7 @@ Examples:
         sha: sha ?? null,
         updated: when ?? 'not committed',
         pendingForAgent: state.pending.includes(author),
+        warnings: tamperWarnings(root, author, 'HEAD'),
       };
     });
     const staleness = checkHead(root, workspace.handoffRel, workspace.user.email);
@@ -54,6 +56,7 @@ Examples:
       ctx.stdout(
         `${row.author.padEnd(20)} ${row.updated}${row.sha ? ` (${row.sha})` : ''}${flags ? `  [${flags}]` : ''}\n`,
       );
+      for (const warning of row.warnings) ctx.stdout(`  ! ${warning}\n`);
     }
     if (rows.length === 0) ctx.stdout('No handoff files yet.\n');
     ctx.stdout(

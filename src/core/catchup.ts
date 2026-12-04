@@ -3,8 +3,10 @@
  * with tamper warnings above it, in about 15 lines total. Zero LLM tokens.
  */
 import { getMessage } from './format.js';
+import { handoffRelPath, oddHandoffPathWarning } from './paths.js';
 import { sanitizeForDisplay } from './sanitize.js';
-import { handoffAt, lastCommitFor } from './teammates.js';
+import { tamperWarnings } from './tamper.js';
+import { handoffAt, lastCommitFor, oddHandoffPaths } from './teammates.js';
 
 export const MAX_CATCHUP_LINES = 15;
 
@@ -32,6 +34,29 @@ export function collectNotes(
       { author, sha: lastCommitFor(root, author, rev), message, warnings: warningsFor(author) },
     ];
   });
+}
+
+/**
+ * Warnings shown before teammates' notes (pull, catchup, session start): someone
+ * else edited your own file in `from..head`, and odd file names in the folder.
+ * Sanitized; callers add their own "WARNING:" prefix.
+ */
+export function folderWarnings(
+  root: string,
+  self: string,
+  head: string,
+  from: string | null,
+): string[] {
+  const lines = oddHandoffPaths(root).map((rel) => sanitizeForDisplay(oddHandoffPathWarning(rel)));
+  const own = tamperWarnings(root, self, head, from);
+  if (own.length > 0) {
+    lines.unshift(
+      sanitizeForDisplay(
+        `someone else changed your handoff file ${handoffRelPath(self)}: ${own.join('; ')}`,
+      ),
+    );
+  }
+  return lines;
 }
 
 /** Render notes for the terminal, staying within `maxLines`. Returns '' when there's nothing. */
