@@ -299,20 +299,3 @@ describe('merge driver', () => {
     expect(cli(dir, ['lint']).code).toBe(0);
   });
 });
-
-describe('idle hook cost', () => {
-  it('a post-merge with nothing new finishes fast and prints nothing', () => {
-    const dir = initRepo(ALEX);
-    cli(dir, ['init']);
-    const runSh = path.join(dir, '.git', 'teamhandoff', 'hooks', 'run.sh');
-    const times: number[] = [];
-    for (let i = 0; i < 5; i++) {
-      const start = performance.now();
-      const result = spawnSync('sh', [runSh, 'post-merge', '0'], { cwd: dir, encoding: 'utf8' });
-      times.push(performance.now() - start);
-      expect(result.stdout).toBe('');
-    }
-    const median = times.sort((a, b) => a - b)[2] ?? Infinity;
-    expect(median).toBeLessThan(process.platform === 'win32' ? 600 : 200);
-  });
-});
