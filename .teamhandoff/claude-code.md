@@ -36,8 +36,10 @@ Both runs cost about USD 10.90. Next is M8, docs.
 - 2026-12-04 | Handoff files are lowercase slugs only; other names in .teamhandoff/ are reported | Alex-Kim.md overwrites alex-kim.md on macOS and Windows | aa446e2
 - 2026-12-04 | Benchmark runs Claude Code only, with --setting-sources local and --strict-mcp-config | Codex and Gemini hooks are user-level and a run would edit the real config (spec change 25) | 2e8eb2b
 - 2026-12-04 | Answer keys changed only with the reason recorded and the old run kept | changing keys after seeing results must stay checkable | 6e99b0c
+- 2026-12-04 | Timing tests live in *.timing.test.ts and run as a separate Vitest group after the rest | parallel test files slowed the idle hook past its budget on CI | 86023cc
 
 ## History
+- 2026-12-04 86023cc | idle hook timing test runs alone after the others (CI fix)
 - 2026-12-04 76bdb01 | bench repos build on Windows (CI fix)
 - 2026-12-04 a7d8253 | M7 benchmark, review fixes, two real runs
 - 2026-12-04 c797a8a | format fix after M6 CI failure
