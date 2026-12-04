@@ -86,7 +86,7 @@ Tests: integration tests in real temp repos with two `user.email`s and a bare re
 Risks: Windows paths and line endings; hook shims need LF and `#!/bin/sh`. Mitigation: `.gitattributes` in our repo, tests on the full matrix via dispatch.
 
 ### M3: Claude Code adapter end to end
-Tasks: `hook <event> --agent claude` for SessionStart, PreToolUse (git push), Stop; config writing to `.claude/settings.local.json` (excluded via `.git/info/exclude`) using exec form `node` + args; agent detection from stdin; sanitized, wrapped injection with 1,500-token cap; stop nudge with `stop_hook_active` and once-per-session; plugin packaging (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `hooks/hooks.json`).
+Tasks: `hook <event> --agent claude` for SessionStart, PreToolUse (git push), Stop; config writing to `.claude/settings.local.json` (excluded via `.git/info/exclude`) using shell form `node "<launcher>" <event> --agent claude` (spec change 20); agent detection from stdin; sanitized, wrapped injection with 1,500-token cap; stop nudge with `stop_hook_active` and once-per-session; plugin packaging (`.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `hooks/hooks.json`).
 Acceptance:
 - Contract tests: recorded stdin JSON for each event gives the exact expected stdout JSON and exit 0; malformed stdin gives the no-op output and exit 0.
 - Stale push: deny with the 8.1 reason. Fresh push or non-push Bash command: no output.
@@ -150,3 +150,12 @@ Acceptance: `npm pack --dry-run` lists only dist, skills, hooks, plugin manifest
 
 ## Progress log
 (updated at the end of each milestone)
+
+- 2026-12-03, M1: core format, lint, rollup, sanitize, state, CLI skeleton. Review fixes in 274607e.
+- 2026-12-03, M2: init/uninstall, git hooks, merge driver, runtime, pull flow, two-person integration tests. A fresh review found 8 reproduced bugs (pushes blocked when files were missing or the runtime crashed, merges dropping one side, hook tools' files clobbered, old notes re-reported after switching branches, context cut mid-tag); all fixed with regression tests in d794908.
+- 2026-12-03, M3: Claude Code adapter, launcher, plugin files, `doctor` agent versions. Real runs with Claude Code 2.1.330 (`claude -p --model haiku`) in a two-person temp repo:
+  - Session start: asked "what should I work on next", Claude answered with the teammate's "Next for you" item without using tools.
+  - Push gate: `git push` with a stale handoff was denied with the 8.1 reason.
+  - Stop nudge: fired once when code changed and the handoff didn't; stayed quiet when Claude had already updated the handoff itself.
+  A fresh review found 7 reproduced bugs and 3 likely ones, all fixed with regression tests: init could stop halfway without a record (now checks agents first and always saves the record), the stop nudge counted files already dirty at session start (now snapshots them), concurrent hooks overwrote state.json (now a locked update), quoted text like `grep 'git push'` was treated as a push (now a quote-aware tokenizer), hooks created state in repos without teamhandoff, uninstall from a linked worktree missed the main checkout's hooks, and a committed settings.local.json was edited.
+  Dogfooding found two bugs, both fixed: the push gate checked the session folder instead of the repo in `cd x && git push`, and `.teamhandoff/claude.md` is loaded by Claude Code as instructions on case-insensitive file systems (spec change 21).
