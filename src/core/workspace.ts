@@ -16,8 +16,8 @@ export interface Workspace {
   handoffRel: string;
 }
 
-export function openWorkspace(cwd: string): Workspace {
-  const repo = resolveRepo(cwd);
+/** Open the workspace for `cwd`; pass `repo` when it's already resolved. */
+export function openWorkspace(cwd: string, repo: RepoPaths = resolveRepo(cwd)): Workspace {
   const user = resolveUser(repo.root);
   return {
     repo,
