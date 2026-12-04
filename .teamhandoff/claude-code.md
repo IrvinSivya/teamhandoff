@@ -38,6 +38,7 @@ Both runs cost about USD 10.90. Next is M8, docs.
 - 2026-12-04 | Answer keys changed only with the reason recorded and the old run kept | changing keys after seeing results must stay checkable | 6e99b0c
 
 ## History
+- 2026-12-04 76bdb01 | bench repos build on Windows (CI fix)
 - 2026-12-04 a7d8253 | M7 benchmark, review fixes, two real runs
 - 2026-12-04 c797a8a | format fix after M6 CI failure
 - 2026-12-04 9128a2d | M6 tamper evidence, verify, init --strict, review fixes
