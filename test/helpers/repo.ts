@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { main } from '../../src/cli.js';
-import { git } from '../../src/core/git.js';
+import { git, runGit, type GitResult } from '../../src/core/git.js';
 
 export interface Identity {
   name: string;
@@ -96,4 +96,31 @@ export async function runCli(
     readStdin: () => Promise.resolve(options.stdin ?? ''),
   });
   return { code, stdout, stderr };
+}
+
+/** Path of the built CLI used as the runtime source in integration tests. */
+export const DIST_DIR = path.resolve(import.meta.dirname, '../../dist');
+
+/** Run git and return output without throwing (hooks print to stdout/stderr). */
+export function gitRun(dir: string, args: string[], env: Record<string, string> = {}): GitResult {
+  return runGit(args, { cwd: dir, env });
+}
+
+/** Create a bare remote, a first clone for `owner` with one pushed commit, and return both. */
+export function setupRemote(owner: Identity): { remote: string; first: string } {
+  const remote = tempDir('th-remote-');
+  git(['init', '-q', '--bare', '-b', 'main', remote], { cwd: remote });
+  const first = initRepo(owner);
+  git(['remote', 'add', 'origin', remote], { cwd: first });
+  git(['push', '-q', '-u', 'origin', 'main'], { cwd: first });
+  return { remote, first };
+}
+
+/** Clone the remote for another identity. */
+export function cloneAs(remote: string, identity: Identity): string {
+  const dir = tempDir('th-clone-');
+  git(['clone', '-q', remote, dir], { cwd: dir });
+  setIdentity(dir, identity);
+  git(['config', 'commit.gpgsign', 'false'], { cwd: dir });
+  return dir;
 }
