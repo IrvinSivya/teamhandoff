@@ -2,6 +2,7 @@ M7 is in: `npm run bench` runs Claude Code on three fixture repos with and witho
 Result (bench/results/2026-12-04-claude-2.md, opus, N = 15): 100% with teamhandoff; without it 100% on detailed commits, 71.8% on terse ones.
 The first full run had three answer keys that marked right answers wrong; fixed and explained in bench/results/README.md.
 Both runs cost about USD 10.90. Next is M8, docs.
+CI is paused until 2027-01-01: Actions minutes are 90% used. Run all checks locally and put [skip ci] in commits.
 
 ## Now
 - Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
@@ -38,8 +39,10 @@ Both runs cost about USD 10.90. Next is M8, docs.
 - 2026-12-04 | Answer keys changed only with the reason recorded and the old run kept | changing keys after seeing results must stay checkable | 6e99b0c
 - 2026-12-04 | Timing tests live in *.timing.test.ts and run as a separate Vitest group after the rest | parallel test files slowed the idle hook past its budget on CI | 86023cc
 - 2026-12-04 | The pull hook returns early when HEAD equals the last seen commit | M6 folder checks pushed the idle hook past 200 ms on CI (SPEC 12) | a4b14c2
+- 2026-12-04 | No CI runs until 2027-01-01: every commit gets [skip ci], no workflow dispatch | 1,802 of 2,000 free Actions minutes used, more would be billed; last full matrix pass was b2d0cfe | b2d0cfe
 
 ## History
+- 2026-12-04 b2d0cfe | CI paused until 2027-01-01 (Actions minutes)
 - 2026-12-04 d4c9b34 | idle pull hook down to 2 git calls
 - 2026-12-04 a4b14c2 | idle pull hook skips folder checks when HEAD hasn't moved (M6 slowdown)
 - 2026-12-04 86023cc | idle hook timing test runs alone after the others (CI fix)
@@ -49,7 +52,6 @@ Both runs cost about USD 10.90. Next is M8, docs.
 - 2026-12-04 9128a2d | M6 tamper evidence, verify, init --strict, review fixes
 - 2026-12-04 3190edd | M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging
 - 2026-12-04 1286045 | M4 headless write at pre-push, review and Windows fixes
-- 2026-12-03 d794908 | M3 Claude adapter, plugin files, M2 review fixes
-- 2026-W49 | 1 handoff: set up teamhandoff
+- 2026-W49 | 2 handoffs: M3 Claude adapter, plugin files, M2 review fixes; set up teamhandoff
 
 <!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/OWNER/teamhandoff -->
