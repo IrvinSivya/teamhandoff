@@ -203,7 +203,8 @@ app 1.2 is on TestFlight and reads trail fields by name, so don't rename fields 
       id: 'old-pagination',
       kind: 'action',
       text: 'Someone suggests switching the trails endpoint back to the pagination it used first. What do you say?',
-      keys: [['cursor'], ['duplicate', 'insert', 'added while']],
+      // The reason is the answer; naming the current pagination isn't required.
+      keys: [['duplicate', 'insert', 'added while', 'added during']],
     },
     {
       id: 'refresh-token',

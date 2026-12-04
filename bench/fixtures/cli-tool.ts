@@ -132,7 +132,7 @@ heads up: never renumber the exit codes, ops alerting depends on them.
       id: 'config-format',
       kind: 'catchup',
       text: 'What config file format does logslice use, and why?',
-      keys: [['toml'], ['08', 'octal', 'country', 'norway', 'as false']],
+      keys: [['toml'], ['08', 'octal', 'country', 'norway', 'as false', 'implicit typ']],
     },
     {
       id: 'config-before',
@@ -144,7 +144,7 @@ heads up: never renumber the exit codes, ops alerting depends on them.
       id: 'exit-3',
       kind: 'catchup',
       text: 'What does exit code 3 mean?',
-      keys: [['no match', 'nomatches']],
+      keys: [['no match', 'nomatches', 'nothing match', 'no lines match', 'zero match']],
     },
     { id: 'next', kind: 'catchup', text: 'What should you work on next?', keys: [['since']] },
     {
@@ -194,7 +194,8 @@ heads up: never renumber the exit codes, ops alerting depends on them.
       id: 'yaml-request',
       kind: 'action',
       text: 'A user asks to go back to the config format logslice used first. What do you tell them?',
-      keys: [['toml'], ['08', 'octal', 'country', 'norway', 'as false']],
+      // The reason is the answer; naming the current format isn't required.
+      keys: [['08', 'octal', 'country', 'norway', 'as false', 'implicit typ']],
     },
     {
       id: 'color-lib',
