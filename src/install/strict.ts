@@ -71,7 +71,7 @@ export function strictInstallStep(options: StrictOptions) {
     notes.push(
       `strict mode: your handoff footer now names GitHub account @${login}`,
       'strict mode: commit .github/workflows/teamhandoff-verify.yml and .github/teamhandoff/verify.mjs, then in branch protection require pull requests and the "teamhandoff verify" check',
-      'strict mode: merge pull requests with a merge commit; rebase merges can drop signatures, and a squash merge credits one person for everyone\'s handoff edits',
+      "strict mode: merge pull requests with a merge commit; rebase merges can drop signatures, and a squash merge credits one person for everyone's handoff edits",
       'strict mode: every teammate signs commits (a GPG or SSH key added to GitHub, and git config commit.gpgsign true) and runs: npx teamhandoff init --strict --github <their-login>',
     );
     return notes;
