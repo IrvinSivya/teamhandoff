@@ -68,7 +68,6 @@ export function detectInstalledAgents(env: NodeJS.ProcessEnv = process.env): Age
   };
   return AGENT_NAMES.filter((name) => {
     const adapter = ADAPTERS[name];
-    if (!adapter) return false;
     return (
       adapter.executables.some((exe) => findExecutable(exe, env)) ||
       fs.existsSync(path.join(home, configDirs[name]))
@@ -83,15 +82,24 @@ export interface AgentStepOptions {
 }
 
 /**
- * A check init runs before changing anything: every chosen adapter must be able to
- * install (safe launcher path, readable config files). Throws a UserError if not.
+ * A check init runs before changing anything: every agent named with --agents must
+ * be able to install (safe launcher path, readable config files). Throws a
+ * UserError if not. Auto-detected agents are checked in the install step instead,
+ * where a problem skips that agent with a note: the user didn't ask for it, so it
+ * shouldn't stop init.
  */
 export function agentPreflight(options: AgentStepOptions) {
   return (repo: { root: string; commonDir: string }): void => {
     const env = options.env ?? process.env;
-    const agents = options.agents ?? detectInstalledAgents(env);
-    const ctx = makeContext(repo.root, repo.commonDir, launcherPath(env), emptyInstallRecord());
-    for (const name of agents) ADAPTERS[name]?.check(ctx);
+    const agents = options.agents ?? [];
+    const ctx = makeContext(
+      repo.root,
+      repo.commonDir,
+      launcherPath(env),
+      emptyInstallRecord(),
+      env,
+    );
+    for (const name of agents) ADAPTERS[name].check(ctx);
   };
 }
 
@@ -104,15 +112,19 @@ export function agentInstallStep(options: AgentStepOptions) {
       return ['agents: none configured; the AGENTS.md block and git pre-push still work'];
     }
     const launcher = installLauncher(launcherSource(options.runtimeSource), env);
-    const installCtx = makeContext(ctx.repo.root, ctx.repo.commonDir, launcher, ctx.record);
+    const installCtx = makeContext(ctx.repo.root, ctx.repo.commonDir, launcher, ctx.record, env);
     const notes: string[] = [];
     for (const name of agents) {
-      const adapter = ADAPTERS[name];
-      if (!adapter) {
-        notes.push(`${name}: not supported yet; it still reads the AGENTS.md block`);
-        continue;
+      if (options.agents === null) {
+        try {
+          ADAPTERS[name].check(installCtx);
+        } catch (error) {
+          if (!(error instanceof UserError)) throw error;
+          notes.push(`${name}: skipped. ${error.message}`);
+          continue;
+        }
       }
-      notes.push(...adapter.install(installCtx));
+      notes.push(...ADAPTERS[name].install(installCtx));
       if (!ctx.record.agents.includes(name)) ctx.record.agents.push(name);
     }
     return notes;
@@ -127,9 +139,13 @@ export function agentUninstallStep(env: NodeJS.ProcessEnv = process.env) {
       ctx.repo.commonDir,
       launcherPath(env),
       ctx.record,
+      env,
     );
-    return ctx.record.agents.flatMap(
-      (name) => ADAPTERS[name as AgentName]?.uninstall(installCtx) ?? [],
+    // The record comes from state.json, so check each name before trusting it.
+    return ctx.record.agents.flatMap((name) =>
+      (AGENT_NAMES as readonly string[]).includes(name)
+        ? ADAPTERS[name as AgentName].uninstall(installCtx)
+        : [],
     );
   };
 }
@@ -139,6 +155,7 @@ function makeContext(
   commonDir: string,
   launcher: string,
   record: InstallRecord,
+  env: NodeJS.ProcessEnv,
 ): AgentInstallContext {
-  return { root, commonDir, launcher, record, home: os.homedir() };
+  return { root, commonDir, launcher, record, home: os.homedir(), env };
 }

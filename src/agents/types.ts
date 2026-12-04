@@ -45,7 +45,10 @@ export interface AgentInstallContext {
   /** Absolute path of the hook launcher (`~/.teamhandoff/hook.mjs`). */
   launcher: string;
   record: InstallRecord;
+  /** The user's home folder. */
   home: string;
+  /** Environment (CODEX_HOME and similar overrides). */
+  env: NodeJS.ProcessEnv;
 }
 
 export interface AgentAdapter {

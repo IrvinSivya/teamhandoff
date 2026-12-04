@@ -74,7 +74,7 @@ export function renderClaudeLike(event: HookEvent, decision: HookDecision): Rend
 
 /**
  * The hook groups, given how to build each event's command. Shared by init (local
- * settings) and the plugin's hooks/hooks.json, which a test keeps in step.
+ * settings) and the plugin's plugins/claude/hooks/hooks.json, which a test keeps in step.
  */
 export function claudeHookGroups(command: (event: HookEvent) => string): Record<string, unknown[]> {
   // onFailure "continue": if node is missing or crashes, Claude Code carries on

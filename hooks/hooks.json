@@ -1,66 +1,38 @@
 {
-  "description": "teamhandoff: teammates handoffs at session start, a gate on stale pushes, one nudge at stop. Needs `npx teamhandoff init` in the repo; elsewhere it does nothing.",
   "hooks": {
     "SessionStart": [
       {
-        "matcher": "startup|resume|clear|compact",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/launch.mjs\" session-start --agent claude",
-            "timeout": 15,
-            "onFailure": "continue"
+            "name": "teamhandoff-session-start",
+            "command": "node \"${extensionPath}${/}hooks${/}launch.mjs\" session-start --agent gemini",
+            "timeout": 15000
           }
         ]
       }
     ],
-    "PreToolUse": [
+    "BeforeTool": [
       {
-        "matcher": "Bash",
+        "matcher": "^run_shell_command$",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/launch.mjs\" pre-tool --agent claude",
-            "timeout": 15,
-            "onFailure": "continue",
-            "if": "Bash(git push*)"
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/launch.mjs\" pre-tool --agent claude",
-            "timeout": 15,
-            "onFailure": "continue",
-            "if": "Bash(git -C*)"
-          }
-        ]
-      },
-      {
-        "matcher": "PowerShell",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/launch.mjs\" pre-tool --agent claude",
-            "timeout": 15,
-            "onFailure": "continue",
-            "if": "PowerShell(git push*)"
-          },
-          {
-            "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/launch.mjs\" pre-tool --agent claude",
-            "timeout": 15,
-            "onFailure": "continue",
-            "if": "PowerShell(git -C*)"
+            "name": "teamhandoff-pre-tool",
+            "command": "node \"${extensionPath}${/}hooks${/}launch.mjs\" pre-tool --agent gemini",
+            "timeout": 15000
           }
         ]
       }
     ],
-    "Stop": [
+    "AfterAgent": [
       {
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/launch.mjs\" stop --agent claude",
-            "timeout": 15
+            "name": "teamhandoff-stop",
+            "command": "node \"${extensionPath}${/}hooks${/}launch.mjs\" stop --agent gemini",
+            "timeout": 15000
           }
         ]
       }

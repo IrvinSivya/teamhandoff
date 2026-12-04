@@ -4,7 +4,7 @@
  * the agent's no-op output with exit 0.
  */
 import { detectAgent } from '../agents/detect.js';
-import { noopOutput } from '../agents/noop.js';
+import { geminiSessionPrefix } from '../agents/gemini.js';
 import { adapterFor } from '../agents/registry.js';
 import {
   AGENT_NAMES,
@@ -30,13 +30,12 @@ export async function dispatchAgentEvent(
   const payload = parsePayload(await ctx.readStdin().catch(() => ''));
   const name = detectAgent(isAgentName(claimed) ? claimed : 'claude', payload);
   const adapter = adapterFor(name);
-  if (!adapter) {
-    // An agent we don't support yet (e.g. Cursor running a hook from Claude's config).
-    const output = noopOutput(name, event);
-    ctx.stdout(output.stdout);
-    return output.exitCode;
-  }
-  const decision = decide(ctx, event, () => adapter.parse(event, payload), extra);
+  // Gemini doesn't read AGENTS.md by default, so it gets the block at session start.
+  const agentExtra =
+    name === 'gemini' && event === 'session-start'
+      ? { sessionPrefix: geminiSessionPrefix(), ...extra }
+      : extra;
+  const decision = decide(ctx, event, () => adapter.parse(event, payload), agentExtra);
   const output = adapter.render(event, decision);
   ctx.stdout(output.stdout);
   return output.exitCode;

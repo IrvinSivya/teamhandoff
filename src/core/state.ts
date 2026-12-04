@@ -167,9 +167,14 @@ const STALE_LOCK_MS = 10_000;
  * runs. A lock older than 10 seconds belongs to a crashed process and is taken
  * over. If the lock stays busy for 2 seconds we run anyway: a hook must never hang.
  */
-function withLock<T>(stateDir: string, fn: () => T): T {
-  fs.mkdirSync(stateDir, { recursive: true });
-  const lock = path.join(stateDir, 'state.lock');
+/**
+ * Run `fn` while holding a mkdir lock in `dir`. Waits up to LOCK_WAIT_MS; a lock
+ * older than STALE_LOCK_MS is taken over. If the lock can't be had, `fn` runs
+ * anyway: hooks fail open, and a lost update is better than a blocked agent.
+ */
+export function withLock<T>(dir: string, fn: () => T, name = 'state.lock'): T {
+  fs.mkdirSync(dir, { recursive: true });
+  const lock = path.join(dir, name);
   const deadline = Date.now() + LOCK_WAIT_MS;
   let held = false;
   while (!held) {

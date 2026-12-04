@@ -1,0 +1,5 @@
+{
+  "name": "teamhandoff",
+  "version": "0.0.0",
+  "description": "Hand off context between teammates' coding agents through git. Injects teammates' handoff notes at session start, asks the agent to update yours before a push, and nudges once at stop. Run `npx teamhandoff init` in each repo once."
+}
