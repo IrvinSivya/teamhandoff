@@ -10,7 +10,7 @@ import path from 'node:path';
 import { runGit } from '../core/git.js';
 import type { InstallRecord } from '../core/state.js';
 import { setLocalConfig, type HookPaths } from './githooks.js';
-import { dispatcherCommand } from './runtime.js';
+import { mergeDriverCommand } from './runtime.js';
 
 export const ATTRIBUTES_LINE = '.teamhandoff/*.md merge=teamhandoff';
 
@@ -19,7 +19,7 @@ export function installMergeDriver(paths: HookPaths, record: InstallRecord): str
   setLocalConfig(
     paths.root,
     'merge.teamhandoff.driver',
-    `${dispatcherCommand(paths.stateDir, 'merge-driver')} %O %A %B %P`,
+    mergeDriverCommand(paths.stateDir),
     record,
   );
   appendLineOnce(path.join(paths.commonDir, 'info', 'attributes'), ATTRIBUTES_LINE, record);
@@ -52,14 +52,16 @@ export function appendLineOnce(file: string, line: string, record: InstallRecord
   }
 }
 
-/** Remove a line we appended (and nothing else). */
+/**
+ * Remove a line we appended (and nothing else). Lines are compared without their
+ * line ending, since the file may use CRLF while we appended LF.
+ */
 export function removeAppendedLine(file: string, line: string): void {
   if (!fs.existsSync(file)) return;
-  const text = fs.readFileSync(file, 'utf8');
-  const eol = text.includes('\r\n') ? '\r\n' : '\n';
-  const lines = text.split(eol);
-  const index = lines.lastIndexOf(line);
+  // Each piece keeps its own line ending, so the rest of the file is untouched.
+  const pieces = fs.readFileSync(file, 'utf8').match(/[^\n]*\n|[^\n]+$/g) ?? [];
+  const index = pieces.findLastIndex((piece) => piece.replace(/\r?\n$/, '') === line);
   if (index === -1) return;
-  lines.splice(index, 1);
-  fs.writeFileSync(file, lines.join(eol));
+  pieces.splice(index, 1);
+  fs.writeFileSync(file, pieces.join(''));
 }

@@ -135,7 +135,7 @@ function updateSharedFiles(root: string, record: InstallRecord): string[] {
   const notes: string[] = [];
   const agentsFile = path.join(root, 'AGENTS.md');
   const agentsBefore = readIfExists(agentsFile);
-  const agents = upsertAgentsBlock(agentsBefore);
+  const agents = upsertAgentsBlock(agentsBefore, record.agentsMd.inserted);
   if (agents.changed) {
     fs.writeFileSync(agentsFile, agents.text);
     notes.push(
@@ -164,6 +164,8 @@ function updateSharedFiles(root: string, record: InstallRecord): string[] {
     created: record.claudeMd.created || claudeBefore === null,
     inserted: claude.inserted ?? record.claudeMd.inserted,
   };
+  // State is shared by every worktree; remember which checkout's files we edited.
+  if (agents.changed || claude.changed) record.sharedFilesRoot = root;
   return notes;
 }
 

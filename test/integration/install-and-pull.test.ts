@@ -15,6 +15,8 @@ import {
   ALEX,
   BLAIR,
   cleanupTempDirs,
+  cli,
+  writeHandoff,
   cloneAs,
   commitAll,
   DIST_DIR,
@@ -26,18 +28,6 @@ import {
 } from '../helpers/repo.js';
 
 afterEach(cleanupTempDirs);
-
-const BIN = path.join(DIST_DIR, 'bin.js');
-
-/** Run the built CLI in a directory. */
-function cli(dir: string, args: string[], env: Record<string, string> = {}) {
-  const result = spawnSync(process.execPath, [BIN, ...args], {
-    cwd: dir,
-    encoding: 'utf8',
-    env: { ...process.env, ...env },
-  });
-  return { code: result.status, stdout: result.stdout, stderr: result.stderr };
-}
 
 /** Hash of every file in the work tree (excluding .git) plus local git config. */
 function snapshot(dir: string): string {
@@ -55,16 +45,6 @@ function snapshot(dir: string): string {
   walk('');
   hash.update(git(['config', '--local', '--list'], { cwd: dir }));
   return hash.digest('hex');
-}
-
-/** Write a realistic handoff for the current user and commit it. */
-function writeHandoff(dir: string, slug: string, message: string, date = '2026-12-02'): void {
-  const file = `.teamhandoff/${slug}.md`;
-  const text = readFile(dir, file)
-    .replace(/^[^\n]*\n/, `${message}\n`)
-    .replace('## Next for you\n', '## Next for you\n- [ ] Wire SettingsForm to the API\n')
-    .replace('## History\n', `## History\n- ${date} | ${message.slice(0, 30)}\n`);
-  writeFile(dir, file, text);
 }
 
 describe('init', () => {
@@ -286,6 +266,7 @@ describe('legacy hooks (git < 2.54 path)', () => {
   it('appends one guarded line to husky hooks', () => {
     const dir = initRepo(ALEX);
     writeFile(dir, '.husky/pre-push', 'npm test\n');
+    git(['config', 'core.hooksPath', '.husky/_'], { cwd: dir }); // what husky itself sets
     runInit({ cwd: dir, now: new Date(), runtimeSource: DIST_DIR, forceLegacyHooks: true });
     const text = readFile(dir, '.husky/pre-push');
     expect(text.startsWith('npm test\n')).toBe(true);

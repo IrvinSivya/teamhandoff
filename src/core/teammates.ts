@@ -16,7 +16,12 @@ export interface TeammateFile {
   sha: string | null;
 }
 
-/** Authors whose handoff file differs between `from` and `to`, excluding `self`. */
+/**
+ * Authors whose handoff file was changed by commits that `to` has and `from` doesn't,
+ * excluding `self`. Using commits, not a tree diff, matters when the last-seen point
+ * came from another branch: switching to an older branch and pulling it must not
+ * report notes you already saw as new. With no `from`, every file at `to` counts.
+ */
 export function changedTeammates(
   root: string,
   from: string | null,
@@ -24,7 +29,7 @@ export function changedTeammates(
   self: string,
 ): string[] {
   const args = from
-    ? ['diff', '--name-only', '--no-renames', from, to, '--', `${HANDOFF_DIR}/`]
+    ? ['log', '--name-only', '--format=', '--no-renames', to, `^${from}`, '--', `${HANDOFF_DIR}/`]
     : ['ls-tree', '-r', '--name-only', to, '--', `${HANDOFF_DIR}/`];
   const out = tryGit(args, { cwd: root });
   if (!out) return [];

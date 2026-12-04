@@ -45,7 +45,9 @@ export interface HookOptions {
 /** Which hook manager (if any) the repo uses. */
 export function detectHookManager(root: string): HookManager {
   const hooksPath = gitConfig('core.hooksPath', root);
-  if (hooksPath?.includes('husky') || fs.existsSync(path.join(root, '.husky'))) return 'husky';
+  // Husky is only active when it has set core.hooksPath; a bare .husky/ folder in a
+  // clone where husky never ran does nothing, so plain shims are the right choice.
+  if (hooksPath?.includes('husky')) return 'husky';
   if (
     ['lefthook.yml', '.lefthook.yml', 'lefthook.yaml', '.lefthook.yaml'].some((f) =>
       fs.existsSync(path.join(root, f)),
@@ -71,7 +73,15 @@ export function installGitHooks(
   const useConfig = !options.forceLegacy && supportsConfigHooks(gitVersion(paths.root));
   if (useConfig) return installConfigHooks(paths, record);
   const manager = detectHookManager(paths.root);
-  if (manager === null) return installShims(paths, record);
+  if (manager === null) {
+    const notes = installShims(paths, record);
+    if (fs.existsSync(path.join(paths.root, '.husky'))) {
+      notes.push(
+        'git hooks: .husky/ exists but husky is not active in this clone; if you enable it later, run `teamhandoff init` again',
+      );
+    }
+    return notes;
+  }
   if (manager === 'husky') return installHuskyLines(paths, record);
   record.hookMode = 'manual';
   return manualInstructions(manager);
@@ -85,15 +95,35 @@ export function uninstallGitHooks(paths: HookPaths, record: InstallRecord): void
   for (const event of GIT_EVENTS) {
     runGit(['config', '--local', '--remove-section', configHookName(event)], { cwd: paths.root });
   }
+  removeShims(record);
+}
+
+/**
+ * Remove our shims and put the hooks they replaced back, without clobbering a hook
+ * another tool wrote since. `pre-commit install` moves an existing hook to
+ * `<hook>.legacy` and calls it from its own hook; if that moved file is our shim,
+ * the previous hook goes back into the `.legacy` slot so the chain still works.
+ */
+function removeShims(record: InstallRecord): void {
   for (const shim of record.shims) {
-    if (fs.existsSync(shim.file) && fs.readFileSync(shim.file, 'utf8').includes(SHIM_MARKER)) {
-      fs.rmSync(shim.file);
+    const legacy = `${shim.file}.legacy`;
+    const slot = isShim(shim.file) ? shim.file : isShim(legacy) ? legacy : null;
+    if (slot) fs.rmSync(slot);
+    const restoreTo = slot ?? (fs.existsSync(shim.file) ? null : shim.file);
+    if (shim.previous && fs.existsSync(shim.previous) && restoreTo) {
+      fs.renameSync(shim.previous, restoreTo);
     }
-    if (shim.previous && fs.existsSync(shim.previous)) fs.renameSync(shim.previous, shim.file);
   }
+  record.shims = [];
+}
+
+function isShim(file: string): boolean {
+  return fs.existsSync(file) && fs.readFileSync(file, 'utf8').includes(SHIM_MARKER);
 }
 
 function installConfigHooks(paths: HookPaths, record: InstallRecord): string[] {
+  // After a git upgrade, shims from an earlier init would make every hook run twice.
+  removeShims(record);
   for (const event of GIT_EVENTS) {
     const name = configHookName(event);
     setLocalConfig(paths.root, `${name}.command`, dispatcherCommand(paths.stateDir, event), record);
@@ -108,12 +138,21 @@ function installConfigHooks(paths: HookPaths, record: InstallRecord): string[] {
 function installShims(paths: HookPaths, record: InstallRecord): string[] {
   const hooksDir = path.join(paths.commonDir, 'hooks');
   fs.mkdirSync(hooksDir, { recursive: true });
+  const notes: string[] = [];
   for (const event of GIT_EVENTS) {
     const file = path.join(hooksDir, event);
     let previous: string | null = null;
     const existing = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null;
     if (existing !== null && !existing.includes(SHIM_MARKER)) {
       previous = file + PREVIOUS_SUFFIX;
+      if (fs.existsSync(previous)) {
+        // Another tool replaced our shim after an earlier init. Moving its hook aside
+        // would overwrite the hook we saved then, so leave both for the user.
+        notes.push(
+          `git hooks: ${toPosixPath(file)} changed since teamhandoff was installed and ${path.basename(previous)} still holds your earlier hook; teamhandoff left both alone. Combine them, delete ${path.basename(previous)}, and run init again.`,
+        );
+        continue;
+      }
       fs.renameSync(file, previous);
     } else if (existing !== null) {
       previous = record.shims.find((s) => s.file === file)?.previous ?? null;
@@ -123,20 +162,29 @@ function installShims(paths: HookPaths, record: InstallRecord): string[] {
     record.shims = [...record.shims.filter((s) => s.file !== file), { file, previous }];
   }
   record.hookMode = 'shim';
-  return [`git hooks: shims in ${toPosixPath(hooksDir)} (existing hooks still run first)`];
+  return [
+    `git hooks: shims in ${toPosixPath(hooksDir)} (existing hooks still run first)`,
+    ...notes,
+  ];
 }
 
-/** A hook shim: run the previous hook (if any) with the same args and stdin, then ours. */
+/**
+ * A hook shim: run the previous hook (if any) with the same args and stdin, then
+ * ours if run.sh still exists. Stdin is read once and replayed byte for byte (the
+ * trailing `x` keeps `$(...)` from dropping final newlines).
+ */
 export function shimScript(event: string, dispatcher: string): string {
   const readsStdin = STDIN_EVENTS.has(event);
-  const feed = readsStdin ? `printf '%s\\n' "$input" | ` : '';
+  const feed = readsStdin ? `printf '%s' "$input" | ` : '';
   return `#!/bin/sh
 ${SHIM_MARKER} for ${event}. Generated by \`teamhandoff init\`; removed by \`teamhandoff uninstall\`.
-${readsStdin ? 'input=$(cat)\n' : ''}previous="$(dirname "$0")/${event}${PREVIOUS_SUFFIX}"
+${readsStdin ? 'input=$(cat; printf x)\ninput=${input%x}\n' : ''}previous="$(dirname "$0")/${event}${PREVIOUS_SUFFIX}"
 if [ -x "$previous" ]; then
   ${feed}"$previous" "$@" || exit $?
 fi
-${feed}sh ${shQuote(toPosixPath(dispatcher))} ${event} "$@"
+dispatcher=${shQuote(toPosixPath(dispatcher))}
+[ -f "$dispatcher" ] || exit 0
+${feed}sh "$dispatcher" ${event} "$@"
 `;
 }
 

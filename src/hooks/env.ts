@@ -31,3 +31,11 @@ export function isSkipped(env: NodeJS.ProcessEnv): boolean {
 export function agentEnvMarker(env: NodeJS.ProcessEnv): string | null {
   return AGENT_ENV_VARS.find((name) => env[name] !== undefined && env[name] !== '') ?? null;
 }
+
+/**
+ * Exit code a hook handler returns to deliberately stop git (stale push in an agent,
+ * or a merge conflict with markers written). hooks/run.sh turns it into exit 1 and
+ * turns every other non-zero code (crashes) into success, so only a decision we
+ * made on purpose can block git.
+ */
+export const HOOK_BLOCK_EXIT = 3;

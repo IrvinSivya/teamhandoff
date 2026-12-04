@@ -31,7 +31,11 @@ export function runUninstall(options: UninstallOptions): string[] {
   const record = readState(repo.stateDir).install ?? emptyInstallRecord();
   const notes: string[] = [];
 
-  if (!options.keepFiles) notes.push(...revertSharedFiles(repo.root, record));
+  if (!options.keepFiles) {
+    const edited = record.sharedFilesRoot;
+    const root = edited && fs.existsSync(edited) ? edited : repo.root;
+    notes.push(...revertSharedFiles(root, record));
+  }
   for (const step of options.extraSteps ?? []) notes.push(...step({ repo, record }));
 
   const hookPaths = { root: repo.root, commonDir: repo.commonDir, stateDir: repo.stateDir };
@@ -73,8 +77,14 @@ function writeOrDelete(file: string, text: string, weCreated: boolean): void {
   else fs.writeFileSync(file, text);
 }
 
+/** Delete a file init created if it is now blank, or a folder init created if it is now empty. */
 function deleteIfEmpty(file: string): void {
-  if (fs.existsSync(file) && fs.readFileSync(file, 'utf8').trim() === '') fs.rmSync(file);
+  if (!fs.existsSync(file)) return;
+  if (fs.statSync(file).isDirectory()) {
+    if (fs.readdirSync(file).length === 0) fs.rmdirSync(file);
+  } else if (fs.readFileSync(file, 'utf8').trim() === '') {
+    fs.rmSync(file);
+  }
 }
 
 function purgeOwnFile(root: string): string[] {

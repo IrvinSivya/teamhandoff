@@ -2,6 +2,7 @@
  * Helpers for tests that need real git repositories: temp repos with a fixed
  * identity, a bare "remote", and an in-process CLI runner that captures output.
  */
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -123,4 +124,32 @@ export function cloneAs(remote: string, identity: Identity): string {
   setIdentity(dir, identity);
   git(['config', 'commit.gpgsign', 'false'], { cwd: dir });
   return dir;
+}
+
+/** The built CLI entry point. */
+export const BIN = path.join(DIST_DIR, 'bin.js');
+
+/** Run the built CLI in a directory, exactly as a user would. */
+export function cli(dir: string, args: string[], env: Record<string, string> = {}): CliResult {
+  const result = spawnSync(process.execPath, [BIN, ...args], {
+    cwd: dir,
+    encoding: 'utf8',
+    env: { ...process.env, ...env },
+  });
+  return { code: result.status ?? -1, stdout: result.stdout, stderr: result.stderr };
+}
+
+/** Rewrite the current user's handoff with a message, a Next item and a History line. */
+export function writeHandoff(
+  dir: string,
+  slug: string,
+  message: string,
+  date = '2026-12-02',
+): void {
+  const file = `.teamhandoff/${slug}.md`;
+  const text = readFile(dir, file)
+    .replace(/^[^\n]*\n/, `${message}\n`)
+    .replace('## Next for you\n', '## Next for you\n- [ ] Wire SettingsForm to the API\n')
+    .replace('## History\n', `## History\n- ${date} | ${message.slice(0, 30)}\n`);
+  writeFile(dir, file, text);
 }

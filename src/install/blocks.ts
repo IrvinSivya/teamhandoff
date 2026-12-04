@@ -44,16 +44,28 @@ export function findBlock(text: string): [number, number] | null {
   return [start, end + BLOCK_END.length];
 }
 
-/** Insert the block at the end of AGENTS.md, or replace an existing one in place. */
-export function upsertAgentsBlock(existing: string | null): BlockEdit {
+/**
+ * Insert the block at the end of AGENTS.md, or replace an existing one in place.
+ * `previousInserted` is what an earlier init appended; when the block text changed
+ * since, the returned `inserted` is that text with the new block, so uninstall can
+ * still remove exactly what we added.
+ */
+export function upsertAgentsBlock(
+  existing: string | null,
+  previousInserted: string | null = null,
+): BlockEdit {
   const text = existing ?? '';
   const eol = eolOf(text);
   const block = AGENTS_BLOCK.replace(/\n/g, eol);
   const found = findBlock(text);
   if (found) {
     const [start, end] = found;
+    const oldBlock = text.slice(start, end);
     const next = text.slice(0, start) + block + text.slice(end);
-    return { text: next, inserted: null, changed: next !== text };
+    const inserted = previousInserted?.includes(oldBlock)
+      ? previousInserted.split(oldBlock).join(block)
+      : null;
+    return { text: next, inserted, changed: next !== text };
   }
   let separator = '';
   if (text.length > 0)

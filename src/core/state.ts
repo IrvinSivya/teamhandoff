@@ -43,6 +43,8 @@ export interface InstallRecord {
   gitConfigKeys: string[];
   /** Agents configured by init. */
   agents: string[];
+  /** Work tree whose AGENTS.md and CLAUDE.md init edited (worktrees share this state). */
+  sharedFilesRoot: string | null;
 }
 
 export function emptyInstallRecord(): InstallRecord {
@@ -55,6 +57,7 @@ export function emptyInstallRecord(): InstallRecord {
     createdFiles: [],
     gitConfigKeys: [],
     agents: [],
+    sharedFilesRoot: null,
   };
 }
 
@@ -209,6 +212,7 @@ function normalizeInstall(raw: Record<string, unknown>): InstallRecord {
   record.createdFiles = strings(raw.createdFiles);
   record.gitConfigKeys = strings(raw.gitConfigKeys);
   record.agents = strings(raw.agents);
+  record.sharedFilesRoot = typeof raw.sharedFilesRoot === 'string' ? raw.sharedFilesRoot : null;
   return record;
 }
 

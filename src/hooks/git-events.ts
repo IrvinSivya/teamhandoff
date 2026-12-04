@@ -13,7 +13,7 @@ import { readState, writeState } from '../core/state.js';
 import { changedTeammates, commitExists } from '../core/teammates.js';
 import { fullHead, openWorkspace } from '../core/workspace.js';
 import type { CommandContext } from '../commands/types.js';
-import { agentEnvMarker, isSkipped } from './env.js';
+import { agentEnvMarker, HOOK_BLOCK_EXIT, isSkipped } from './env.js';
 
 export type PrePushMode = 'auto' | 'warn' | 'off';
 
@@ -98,9 +98,13 @@ export async function handlePrePush(
   );
   if (!result.stale) return 0;
 
-  if (agentEnvMarker(ctx.env)) {
-    ctx.stderr(`teamhandoff: handoff is stale. ${staleReason(workspace.handoffRel)}\n`);
-    return 1;
+  // `warn` is the user's explicit choice and applies inside agents too.
+  if (mode === 'auto' && agentEnvMarker(ctx.env)) {
+    ctx.stderr(
+      `teamhandoff: handoff is stale. ${staleReason(workspace.handoffRel)}\n` +
+        `teamhandoff: (blocked because ${agentEnvMarker(ctx.env) ?? ''} is set. A person, not an agent, can push anyway with TEAMHANDOFF_SKIP=1 git push.)\n`,
+    );
+    return HOOK_BLOCK_EXIT;
   }
   if (mode === 'auto' && autoWrite) {
     const code = await autoWrite(ctx, result.uncovered);
@@ -115,7 +119,9 @@ export async function handlePrePush(
 
 /**
  * Merge driver: `merge-driver <base> <ours> <theirs> <path>`. Writes the result into
- * <ours>. On any failure, falls back to git's own three-way merge (conflict markers).
+ * <ours> and returns 0. When it can't merge safely it falls back to git's own
+ * three-way merge; conflicts then come back as HOOK_BLOCK_EXIT with markers in the
+ * file. Any other code makes run.sh run `git merge-file` itself.
  */
 export function handleMergeDriver(ctx: CommandContext, args: readonly string[]): number {
   const [base, ours, theirs] = args;
@@ -131,6 +137,8 @@ export function handleMergeDriver(ctx: CommandContext, args: readonly string[]):
     return 0;
   } catch {
     const result = runGit(['merge-file', ours, base, theirs], { cwd: ctx.cwd });
-    return result.status ?? 1;
+    if (result.status === 0) return 0;
+    // merge-file exits with the number of conflicts (> 0), or < 0 on error.
+    return result.status !== null && result.status > 0 ? HOOK_BLOCK_EXIT : 1;
   }
 }
