@@ -268,6 +268,15 @@ describe('more tamper cases', () => {
     const out = pull.stdout + pull.stderr;
     expect(out).toContain(".teamhandoff/Alex-Kim.md isn't a valid handoff file name");
     expect(out).toContain('someone else changed your handoff file .teamhandoff/alex-kim.md');
+    // Reported when it arrives; a later hook run with nothing new stays quiet (SPEC 12).
+    const runSh = path.join(alex, '.git', 'teamhandoff', 'hooks', 'run.sh');
+    const idle = spawnSync('sh', [runSh, 'post-merge', '0'], {
+      cwd: alex,
+      encoding: 'utf8',
+      env: { ...process.env, ...env },
+    });
+    expect(idle.status).toBe(0);
+    expect(idle.stdout + idle.stderr).toBe('');
     const verify = cli(alex, ['verify', '--json'], env);
     expect(verify.code).toBe(1);
     expect((JSON.parse(verify.stdout) as { oddPaths: string[] }).oddPaths).toEqual([

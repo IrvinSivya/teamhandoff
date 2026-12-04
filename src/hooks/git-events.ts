@@ -56,10 +56,13 @@ export function handlePull(ctx: CommandContext, event: string, args: readonly st
     state.terminalSeen && commitExists(root, state.terminalSeen)
       ? state.terminalSeen
       : tryGit(['rev-parse', '--verify', '-q', 'ORIG_HEAD'], { cwd: root });
-  const authors = from ? changedTeammates(root, from, head, workspace.user.slug) : [];
   for (const file of instructionFilesInWorkTree(root)) {
     ctx.stdout(`teamhandoff: WARNING: ${sanitizeForDisplay(instructionFileWarning(file))}\n`);
   }
+  // Nothing new since the last run (SPEC 12 idle path): the folder checks below
+  // already ran when these commits arrived, so skip them and the state write.
+  if (from === head) return 0;
+  const authors = from ? changedTeammates(root, from, head, workspace.user.slug) : [];
   for (const warning of folderWarnings(root, workspace.user.slug, head, from)) {
     ctx.stdout(`teamhandoff: WARNING: ${warning}\n`);
   }
