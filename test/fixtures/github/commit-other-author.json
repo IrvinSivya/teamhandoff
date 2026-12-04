@@ -1,0 +1,16 @@
+{
+  "sha": "8a3c4b5d6e7f8091a2b3c4d5e6f708192a3b4c5d",
+  "commit": {
+    "author": { "name": "Alex Kim", "email": "alex@example.com", "date": "2026-12-01T12:00:00Z" },
+    "message": "docs: handoff",
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\nAAAA\n-----END PGP SIGNATURE-----",
+      "payload": "tree 5678\n",
+      "verified_at": "2026-12-01T12:00:05Z"
+    }
+  },
+  "author": { "login": "blair-ode", "id": 1002, "type": "User" },
+  "committer": { "login": "web-flow", "id": 19864447, "type": "User" }
+}

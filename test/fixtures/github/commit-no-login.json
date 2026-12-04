@@ -1,0 +1,10 @@
+{
+  "sha": "9b4d5c6e7f8091a2b3c4d5e6f708192a3b4c5d6e",
+  "commit": {
+    "author": { "name": "Someone", "email": "someone@unknown.example", "date": "2026-12-01T13:00:00Z" },
+    "message": "docs: handoff",
+    "verification": { "verified": true, "reason": "valid", "signature": "x", "payload": "y", "verified_at": "2026-12-01T13:00:05Z" }
+  },
+  "author": null,
+  "committer": null
+}

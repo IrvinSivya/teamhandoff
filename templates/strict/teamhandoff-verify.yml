@@ -1,0 +1,51 @@
+# Installed by `npx teamhandoff init --strict`.
+# Fails when .teamhandoff/<name>.md changes in a commit that GitHub doesn't mark as
+# verified (signed) for <name>'s GitHub login, the `github:` field in that file's
+# footer. Make the "teamhandoff verify" check required in your branch protection
+# rules to block such pull requests. The script it runs is .github/teamhandoff/verify.mjs.
+#
+# It runs on every push and pull request (not only ones that touch .teamhandoff/),
+# because a required check that never runs blocks merging. For pull requests it
+# uses pull_request_target, so the check's script comes from the base branch and a
+# pull request can't change the check that judges it. The pull request's commits
+# are only read with git, never run.
+name: teamhandoff verify
+
+on:
+  push:
+  pull_request_target:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    # The check's name in branch protection settings.
+    name: teamhandoff verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the check script (from the base branch for pull requests)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          path: tool
+          sparse-checkout: .github/teamhandoff
+          persist-credentials: false
+      - name: Get the commits to check (read as data, never run)
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          path: repo
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check handoff edits are signed by their owners
+        working-directory: repo
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          if [ -f ../tool/.github/teamhandoff/verify.mjs ]; then
+            node ../tool/.github/teamhandoff/verify.mjs
+          else
+            echo "teamhandoff: the base branch doesn't have the strict-mode check yet; nothing to check against."
+          fi

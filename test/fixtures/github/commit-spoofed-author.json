@@ -1,0 +1,11 @@
+{
+  "sha": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
+  "commit": {
+    "author": { "name": "Alex Kim", "email": "alex@example.com", "date": "2026-12-01T14:00:00Z" },
+    "committer": { "name": "Blair Ode", "email": "blair@example.com", "date": "2026-12-01T14:00:00Z" },
+    "message": "docs: handoff",
+    "verification": { "verified": true, "reason": "valid", "signature": "-----BEGIN SSH SIGNATURE-----\nAAAA\n-----END SSH SIGNATURE-----", "payload": "tree 9abc\n", "verified_at": "2026-12-01T14:00:05Z" }
+  },
+  "author": { "login": "alex-dev", "id": 1001, "type": "User" },
+  "committer": { "login": "blair-ode", "id": 1002, "type": "User" }
+}

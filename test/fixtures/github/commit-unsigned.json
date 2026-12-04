@@ -1,0 +1,16 @@
+{
+  "sha": "7fd1a60b01f91b314f59955a4e4d4e80d8edf11d",
+  "commit": {
+    "author": { "name": "Alex Kim", "email": "alex@example.com", "date": "2026-12-01T11:00:00Z" },
+    "message": "docs: handoff",
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "author": { "login": "blair-ode", "id": 1002, "type": "User" },
+  "committer": { "login": "blair-ode", "id": 1002, "type": "User" }
+}

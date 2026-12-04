@@ -11,6 +11,7 @@
     "dist",
     "skills",
     "hooks",
+    "templates",
     "gemini-extension.json",
     "README.md",
     "LICENSE"

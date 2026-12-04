@@ -20,10 +20,16 @@ export default tseslint.config(
     ...tseslint.configs.disableTypeChecked,
   },
   {
-    // Plain Node scripts shipped as-is (the hook launcher).
-    files: ['hooks/**/*.mjs', 'plugins/**/*.mjs', 'test/fixtures/**/*.mjs'],
+    // Plain Node scripts shipped as-is (the hook launcher, the strict-mode check).
+    files: ['hooks/**/*.mjs', 'plugins/**/*.mjs', 'templates/**/*.mjs', 'test/fixtures/**/*.mjs'],
     languageOptions: {
-      globals: { process: 'readonly', setTimeout: 'readonly', Buffer: 'readonly' },
+      globals: {
+        process: 'readonly',
+        setTimeout: 'readonly',
+        Buffer: 'readonly',
+        console: 'readonly',
+        fetch: 'readonly',
+      },
     },
   },
 );
