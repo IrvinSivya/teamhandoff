@@ -282,7 +282,7 @@ describe('prompt and scrubbing', () => {
     const out = scrub(text, [path.join(tmp, 'th-x', 'repo')]);
     expect(out).not.toContain(tmp);
     expect(out).not.toContain(fs.realpathSync(tmp));
-    expect(out).toContain('<tmp>/th-x/other');
+    expect(out).toContain(path.join('<tmp>', 'th-x', 'other'));
     if (user.length > 2) expect(out).not.toMatch(new RegExp(`\\b${user}\\b`));
   });
   it('the setup hash changes with the fixtures', () => {

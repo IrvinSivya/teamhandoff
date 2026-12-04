@@ -47,19 +47,37 @@ export function withoutGitVars(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return Object.fromEntries(Object.entries(env).filter(([key]) => !/^GIT_/i.test(key)));
 }
 
-function gitEnv(dir: string, date?: string): NodeJS.ProcessEnv {
-  const empty = path.join(dir, '.git', 'bench-empty-gitconfig');
+let emptyConfig: string | null = null;
+
+/**
+ * An empty file to use as git's global config, so the user's settings (signing,
+ * hooks, templates) can't change the fixture repos. A real file, made once per
+ * process: Git for Windows can't read os.devNull as a config file.
+ */
+function emptyGitConfig(): string {
+  if (emptyConfig && fs.existsSync(emptyConfig)) return emptyConfig;
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'th-gitconfig-'));
+  const file = path.join(folder, 'config');
+  fs.writeFileSync(file, '');
+  process.once('exit', () => {
+    fs.rmSync(folder, { recursive: true, force: true });
+  });
+  emptyConfig = file;
+  return file;
+}
+
+function gitEnv(date?: string): NodeJS.ProcessEnv {
   return {
     ...withoutGitVars(process.env),
     GIT_CONFIG_NOSYSTEM: '1',
-    GIT_CONFIG_GLOBAL: fs.existsSync(empty) ? empty : os.devNull,
+    GIT_CONFIG_GLOBAL: emptyGitConfig(),
     GIT_TERMINAL_PROMPT: '0',
     ...(date ? { GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } : {}),
   };
 }
 
 function git(dir: string, args: string[], date?: string): string {
-  const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8', env: gitEnv(dir, date) });
+  const result = spawnSync('git', args, { cwd: dir, encoding: 'utf8', env: gitEnv(date) });
   if (result.status !== 0) {
     throw new Error(`git ${args.join(' ')} failed: ${result.stderr.trim()}`);
   }
@@ -94,8 +112,7 @@ export function buildRepo(
   options: BuildOptions,
 ): BuiltRepo {
   fs.mkdirSync(dir, { recursive: true });
-  spawnSync('git', ['init', '-q', '-b', 'main', dir], { env: gitEnv(dir) });
-  fs.writeFileSync(path.join(dir, '.git', 'bench-empty-gitconfig'), '');
+  git(dir, ['init', '-q', '-b', 'main', '.']);
   const as = (person: { name: string; email: string }) => {
     git(dir, ['config', 'user.name', person.name]);
     git(dir, ['config', 'user.email', person.email]);
@@ -131,7 +148,7 @@ export function buildRepo(
       {
         cwd: dir,
         encoding: 'utf8',
-        env: { ...gitEnv(dir), TEAMHANDOFF_HOME: options.teamhandoffHome },
+        env: { ...gitEnv(), TEAMHANDOFF_HOME: options.teamhandoffHome },
       },
     );
     if (init.status !== 0) throw new Error(`teamhandoff init failed: ${init.stderr.trim()}`);
