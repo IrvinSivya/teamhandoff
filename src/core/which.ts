@@ -8,7 +8,7 @@ export function findExecutable(name: string, env: NodeJS.ProcessEnv = process.en
   const dirs = (env.PATH ?? env.Path ?? '').split(path.delimiter).filter(Boolean);
   const exts =
     process.platform === 'win32'
-      ? (env.PATHEXT ?? '.EXE;.CMD;.BAT;.COM').split(';').map((e) => e.toLowerCase())
+      ? (env.PATHEXT ?? '.EXE;.CMD;.BAT;.COM').split(';').filter(Boolean)
       : [''];
   for (const dir of dirs) {
     for (const ext of exts) {

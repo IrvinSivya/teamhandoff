@@ -153,6 +153,8 @@ describe('isGitPush', () => {
     ['cd a && git push && cd b && git push', ['a', 'a/b']],
     ['cd $HOME/x && git push', ['']],
     ['cd - && git push', ['']],
+    ['cd ~/api && git push', ['']],
+    ['cd "C:\\Users\\RUNNER~1\\Temp\\x" && git push', ['C:\\Users\\RUNNER~1\\Temp\\x']],
     ['FOO=1 cd web && git push', ['web']],
     ['cd "my app" && git push', ['my app']],
     ['git status', []],

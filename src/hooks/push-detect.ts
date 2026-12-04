@@ -103,7 +103,9 @@ function isGitExecutable(word: string): boolean {
 
 /** Apply `cd target` to a relative directory; unknowable targets reset to the start. */
 function changeDir(dir: string, target: string | undefined): string {
-  if (!target || target === '-' || /[$~%`*?]/.test(target)) return '';
+  // `~` expands only at the start of a word; inside a path it's a plain character
+  // (Windows short names like C:\Users\RUNNER~1).
+  if (!target || target === '-' || target.startsWith('~') || /[$%`*?]/.test(target)) return '';
   if (/^([A-Za-z]:)?[\\/]/.test(target)) return target; // absolute
   return dir ? `${dir}/${target}` : target;
 }
