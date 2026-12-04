@@ -1,6 +1,7 @@
 M6 is in: tamper warnings, `teamhandoff verify`, and `init --strict` with a GitHub Action (aa446e2, 9128a2d).
 A fresh review found ways around the checks (merges, file name case, PRs editing the check, author vs committer); all fixed with tests.
-Spec change 24 lists the limits strict mode still has. Next is M7, the benchmark.
+Spec change 24 lists the limits strict mode still has. First CI run failed on formatting only (fixed in c797a8a).
+Next is M7, the benchmark.
 
 ## Now
 - Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
@@ -33,6 +34,7 @@ Spec change 24 lists the limits strict mode still has. Next is M7, the benchmark
 - 2026-12-04 | Handoff files are lowercase slugs only; other names in .teamhandoff/ are reported | Alex-Kim.md overwrites alex-kim.md on macOS and Windows | aa446e2
 
 ## History
+- 2026-12-04 c797a8a | format fix after M6 CI failure
 - 2026-12-04 9128a2d | M6 tamper evidence, verify, init --strict, review fixes
 - 2026-12-04 3190edd | M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging
 - 2026-12-04 1286045 | M4 headless write at pre-push, review and Windows fixes
