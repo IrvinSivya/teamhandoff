@@ -40,6 +40,7 @@ Both runs cost about USD 10.90. Next is M8, docs.
 - 2026-12-04 | The pull hook returns early when HEAD equals the last seen commit | M6 folder checks pushed the idle hook past 200 ms on CI (SPEC 12) | a4b14c2
 
 ## History
+- 2026-12-04 d4c9b34 | idle pull hook down to 2 git calls
 - 2026-12-04 a4b14c2 | idle pull hook skips folder checks when HEAD hasn't moved (M6 slowdown)
 - 2026-12-04 86023cc | idle hook timing test runs alone after the others (CI fix)
 - 2026-12-04 76bdb01 | bench repos build on Windows (CI fix)
@@ -49,6 +50,6 @@ Both runs cost about USD 10.90. Next is M8, docs.
 - 2026-12-04 3190edd | M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging
 - 2026-12-04 1286045 | M4 headless write at pre-push, review and Windows fixes
 - 2026-12-03 d794908 | M3 Claude adapter, plugin files, M2 review fixes
-- 2026-12-03 d794908 | set up teamhandoff
+- 2026-W49 | 1 handoff: set up teamhandoff
 
 <!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/OWNER/teamhandoff -->
