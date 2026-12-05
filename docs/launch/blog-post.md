@@ -36,7 +36,7 @@ Nobody edits anyone else's file, so teammates never conflict on it.
 
 <!-- bench:start 2026-12-04-claude-2.md -->
 
-[Quote the latest run from bench/results/ with date, agent, model and N. As of 2026-12-04: Claude Code 2.1.330, claude-opus-5-5, N = 15 per condition. With subject-line-only commits: 71.8% of questions right without teamhandoff, 100% with it. With detailed commits: 100% both ways, with fewer input tokens with teamhandoff.]
+[Quote the latest run from bench/results/ with date, agent, model and N. As of 2026-12-04: Claude Code 2.1.330, claude-opus-5-5, N = 15 per condition. With subject-line-only commits: 39% more right answers with teamhandoff (up 28.2 points from 71.8%) and 37% fewer input tokens. With detailed commits: no change in right answers and 13% fewer input tokens.]
 
 <!-- bench:end -->
 

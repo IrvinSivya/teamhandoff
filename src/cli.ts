@@ -38,7 +38,7 @@ export const COMMANDS: readonly Command[] = [
 function overview(): string {
   const width = Math.max(...COMMANDS.map((c) => c.name.length));
   const lines = COMMANDS.map((c) => `  ${c.name.padEnd(width)}  ${c.summary}`);
-  return `teamhandoff ${VERSION}: Pull. Know what your teammate did.
+  return `teamhandoff ${VERSION}: Know what your collaborator did.
 
 Usage: teamhandoff <command> [options]
 

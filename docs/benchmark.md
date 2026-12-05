@@ -13,6 +13,15 @@ The question: when an agent picks up a teammate's work, does it answer questions
 
 Run on 2026-12-04 with Claude Code 2.1.330, model claude-opus-5-5. N = 15 runs per condition: 3 test repos, 5 runs each, 13 questions per repo. No run failed. The session-start hook ran in 30 of 30 "with" runs.
 
+Each row compares runs with teamhandoff against runs without it:
+
+| Commit messages                                    | Right answers             | Input tokens per run |
+| -------------------------------------------------- | ------------------------- | -------------------- |
+| Terse commits (subject line only)                  | 39% more (up 28.2 points) | 37% fewer            |
+| Detailed commits (every reason in the commit body) | No change                 | 13% fewer            |
+
+### Full numbers
+
 | Condition                             | Answers right, mean | Min   | Max   | Input tokens per run | Output tokens per run |
 | ------------------------------------- | ------------------- | ----- | ----- | -------------------- | --------------------- |
 | With teamhandoff, detailed commits    | 100%                | 100%  | 100%  | 30,199               | 1,393                 |

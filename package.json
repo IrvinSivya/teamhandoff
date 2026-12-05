@@ -1,7 +1,7 @@
 {
   "name": "teamhandoff",
   "version": "0.0.0",
-  "description": "Pull. Know what your teammate did. Each person's AI coding agent keeps .teamhandoff/<name>.md up to date; teammates see it on pull.",
+  "description": "Know what your collaborator did. Each person's AI coding agent keeps .teamhandoff/<name>.md up to date; teammates see it on pull.",
   "license": "MIT",
   "type": "module",
   "bin": {

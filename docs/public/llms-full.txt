@@ -1,6 +1,6 @@
 # teamhandoff
 
-> Pull. Know what your teammate did. Each person's AI coding agent (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot) keeps `.teamhandoff/<name>.md` up to date, and teammates' agents read it on pull. Git only: no server, account or background process, and no AI tokens on pull. Tested with Claude Code; the Codex, Cursor, Gemini CLI and Copilot hooks are not yet tested with the real agents.
+> Know what your collaborator did. Each person's AI coding agent (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot) keeps `.teamhandoff/<name>.md` up to date, and teammates' agents read it on pull. Git only: no server, account or background process, and no AI tokens on pull. Tested with Claude Code; the Codex, Cursor, Gemini CLI and Copilot hooks are not yet tested with the real agents.
 
 Install in each clone with `npx teamhandoff init` (Node.js 22 or newer). MIT license.
 
@@ -361,6 +361,15 @@ The question: when an agent picks up a teammate's work, does it answer questions
 <!-- bench:start 2026-12-04-claude-2.md -->
 
 Run on 2026-12-04 with Claude Code 2.1.330, model claude-opus-5-5. N = 15 runs per condition: 3 test repos, 5 runs each, 13 questions per repo. No run failed. The session-start hook ran in 30 of 30 "with" runs.
+
+Each row compares runs with teamhandoff against runs without it:
+
+| Commit messages                                    | Right answers             | Input tokens per run |
+| -------------------------------------------------- | ------------------------- | -------------------- |
+| Terse commits (subject line only)                  | 39% more (up 28.2 points) | 37% fewer            |
+| Detailed commits (every reason in the commit body) | No change                 | 13% fewer            |
+
+### Full numbers
 
 | Condition                             | Answers right, mean | Min   | Max   | Input tokens per run | Output tokens per run |
 | ------------------------------------- | ------------------- | ----- | ----- | -------------------- | --------------------- |

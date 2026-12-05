@@ -58,7 +58,7 @@ export function buildLlms(root: string): { index: string; full: string } {
   const intro = [
     '# teamhandoff',
     '',
-    "> Pull. Know what your teammate did. Each person's AI coding agent (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot) keeps `.teamhandoff/<name>.md` up to date, and teammates' agents read it on pull. Git only: no server, account or background process, and no AI tokens on pull. Tested with Claude Code; the Codex, Cursor, Gemini CLI and Copilot hooks are not yet tested with the real agents.",
+    "> Know what your collaborator did. Each person's AI coding agent (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot) keeps `.teamhandoff/<name>.md` up to date, and teammates' agents read it on pull. Git only: no server, account or background process, and no AI tokens on pull. Tested with Claude Code; the Codex, Cursor, Gemini CLI and Copilot hooks are not yet tested with the real agents.",
     '',
     'Install in each clone with `npx teamhandoff init` (Node.js 22 or newer). MIT license.',
   ];

@@ -23,7 +23,7 @@ describe('CLI basics', () => {
   it('prints help and version', async () => {
     const help = await runCli(['--help'], process.cwd());
     expect(help.code).toBe(0);
-    expect(help.stdout).toContain('Pull. Know what your teammate did.');
+    expect(help.stdout).toContain('Know what your collaborator did.');
     expect((await runCli(['decide', '--help'], process.cwd())).stdout).toContain('Examples:');
     expect((await runCli(['--version'], process.cwd())).stdout).toMatch(/^\d+\.\d+\.\d+\n$/);
   });

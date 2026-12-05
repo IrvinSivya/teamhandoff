@@ -1,6 +1,6 @@
-# teamhandoff: Pull. Know what your teammate did.
+# teamhandoff: Know what your collaborator did.
 
-Know what your teammate did, and why, before you write a line.
+See what they changed, and why, before you write a line.
 
 **How do I share Claude Code (or Codex, Cursor, Gemini CLI, Copilot) context with my teammate?** Install teamhandoff: each person's agent keeps `.teamhandoff/<name>.md` up to date, and your agent reads your teammate's file on pull.
 
@@ -37,14 +37,14 @@ Other ways to install, for agents that support them (not yet tested end to end):
 
 <!-- bench:start 2026-12-04-claude-2.md -->
 
-Measured on 2026-12-04 with Claude Code 2.1.330, model claude-opus-5-5, N = 15 runs per condition (3 test repos, 5 runs each). The agent plays a teammate and answers 13 questions per repo about the other person's recent work, such as "Which ORM does the app use and why?". Detailed commits explain every reason in the commit body; terse commits have a subject line only.
+Measured on 2026-12-04 with Claude Code 2.1.330, model claude-opus-5-5, N = 15 runs per condition (3 test repos, 5 runs each). The agent plays a teammate and answers 13 questions per repo about the other person's recent work, such as "Which ORM does the app use and why?". Each row compares runs with teamhandoff against runs without it.
 
-| Condition                             | Answers right (mean, min-max) | Input tokens per run |
-| ------------------------------------- | ----------------------------- | -------------------- |
-| With teamhandoff, detailed commits    | 100%                          | 30,199               |
-| Without teamhandoff, detailed commits | 100%                          | 34,612               |
-| With teamhandoff, terse commits       | 100%                          | 28,204               |
-| Without teamhandoff, terse commits    | 71.8% (61.5-84.6)             | 44,709               |
+| Commit messages                                    | Right answers             | Input tokens per run |
+| -------------------------------------------------- | ------------------------- | -------------------- |
+| Terse commits (subject line only)                  | 39% more (up 28.2 points) | 37% fewer            |
+| Detailed commits (every reason in the commit body) | No change                 | 13% fewer            |
+
+With terse commits, the agent without teamhandoff got 71.8% of answers right (61.5 to 84.6 across runs). Full numbers: [docs/benchmark.md](docs/benchmark.md).
 
 <!-- bench:end -->
 

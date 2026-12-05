@@ -88,6 +88,43 @@ function summaryRows(results: string): Map<string, Set<string>> {
   return rows;
 }
 
+/**
+ * Commit style ("Terse" or "Detailed") -> the numbers a comparison row may quote:
+ * both conditions' numbers, plus "with versus without" figures worked out here
+ * (right answers: percent more and points up; input tokens: percent fewer).
+ */
+function comparisonRows(results: string): Map<string, { pool: Set<string>; sameScore: boolean }> {
+  const cells = new Map<string, string[]>();
+  for (const line of summaryText(results).split('\n')) {
+    const name = /^\| (With[^|]+?) +\|/.exec(line)?.[1];
+    if (name)
+      cells.set(
+        name,
+        line.split('|').map((cell) => cell.trim()),
+      );
+  }
+  const out = new Map<string, { pool: Set<string>; sameScore: boolean }>();
+  for (const style of ['Terse', 'Detailed']) {
+    const withRow = cells.get(`With teamhandoff, ${style.toLowerCase()} commits`);
+    const withoutRow = cells.get(`Without teamhandoff, ${style.toLowerCase()} commits`);
+    if (!withRow || !withoutRow) continue;
+    const score = (row: string[]) => Number.parseFloat(row[2] ?? '');
+    const tokensIn = (row: string[]) =>
+      Number((/^([\d,]+) in/.exec(row[7] ?? '')?.[1] ?? '').replace(/,/g, ''));
+    const [sWith, sWithout] = [score(withRow), score(withoutRow)];
+    const [tWith, tWithout] = [tokensIn(withRow), tokensIn(withoutRow)];
+    // Only the score (mean, min, max) and token columns: "13 s" in the time column
+    // must not let a wrong "13% fewer" through.
+    const quotable = (row: string[]) => numbersIn([2, 3, 4, 7].map((i) => row[i]).join('|'));
+    const pool = new Set([...quotable(withRow), ...quotable(withoutRow)]);
+    pool.add(String(Math.round((sWith / sWithout - 1) * 100)));
+    pool.add((sWith - sWithout).toFixed(1));
+    pool.add(String(Math.round((1 - tWith / tWithout) * 100)));
+    out.set(style, { pool, sameScore: sWith === sWithout });
+  }
+  return out;
+}
+
 describe('docs', () => {
   it('have no em dashes anywhere in the repo', () => {
     const offenders = [...walk(ROOT)].filter((file) =>
@@ -133,12 +170,19 @@ describe('docs', () => {
         expect(block, rel).toMatch(/N = \d+/);
 
         const rows = summaryRows(results);
+        const comparisons = comparisonRows(results);
+        expect(comparisons.size, `${rel}: results table`).toBe(2);
+        // Prose may quote any summary number or any worked-out comparison figure.
         const allowed = new Set(numbersIn(summaryText(results)));
+        for (const { pool } of comparisons.values()) for (const n of pool) allowed.add(n);
         for (const line of block.split('\n')) {
           const condition = /^\| ([^|]+?) +\|/.exec(line)?.[1];
-          const row = condition ? rows.get(condition) : undefined;
-          // A table row must match the same condition's row in the results file.
-          const pool = row ?? allowed;
+          const style = /^(Terse|Detailed)\b/.exec(condition ?? '')?.[1];
+          const comparison = style ? comparisons.get(style) : undefined;
+          if (comparison && line.includes('No change'))
+            expect(comparison.sameScore, `${rel}: "No change" for ${style ?? ''}`).toBe(true);
+          // A table row must match the same condition's (or commit style's) rows in the results file.
+          const pool = rows.get(condition ?? '') ?? comparison?.pool ?? allowed;
           const unknown = numbersIn(line).filter((n) => !pool.has(n));
           expect(unknown, `${rel}: "${line.trim()}" vs ${match[1] ?? ''}`).toEqual([]);
         }

@@ -1,12 +1,12 @@
 ---
 layout: home
-title: 'teamhandoff: Pull. Know what your teammate did.'
+title: 'teamhandoff: Know what your collaborator did.'
 description: Each person's AI coding agent keeps .teamhandoff/<name>.md up to date, and your agent reads your teammate's on pull. Git only, no server.
 
 hero:
   name: teamhandoff
-  text: Pull. Know what your teammate did.
-  tagline: Know what your teammate did, and why, before you write a line.
+  text: Know what your collaborator did.
+  tagline: See what they changed, and why, before you write a line.
   actions:
     - theme: brand
       text: Install

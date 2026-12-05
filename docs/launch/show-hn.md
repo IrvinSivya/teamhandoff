@@ -22,7 +22,7 @@ It is git only: no server, account, background process or MCP server. It has hoo
 
 <!-- bench:start 2026-12-04-claude-2.md -->
 
-I benchmarked it on 2026-12-04 with Claude Code 2.1.330 (claude-opus-5-5), N = 15 runs per condition: 3 small generated repos, 13 questions each about a teammate's recent work. With detailed commit messages, the agent answered everything right with or without teamhandoff, and used fewer tokens with it. With subject-line-only commits, it scored 71.8% without teamhandoff and 100% with it. The repos and handoff files are mine and grading is keyword based, so treat it as a sanity check, not proof. Everything, including a first run where my answer keys were too strict, is in `bench/results/`.
+I benchmarked it on 2026-12-04 with Claude Code 2.1.330 (claude-opus-5-5), N = 15 runs per condition: 3 small generated repos, 13 questions each about a teammate's recent work. With subject-line-only commits, teamhandoff got the agent 39% more right answers (up 28.2 points from 71.8%) and used 37% fewer input tokens. With detailed commit messages, accuracy didn't change and it used 13% fewer input tokens. The repos and handoff files are mine and grading is keyword based, so treat it as a sanity check, not proof. Everything, including a first run where my answer keys were too strict, is in `bench/results/`.
 
 <!-- bench:end -->
 
