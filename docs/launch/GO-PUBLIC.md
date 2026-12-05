@@ -65,7 +65,7 @@ gh search repos teamhandoff --limit 10
 
 ## 6. Turn things on after visibility flips
 
-**Status 2026-12-04:** steps 1, 3, 4, 5 and 7 (first publish) are done: the repo is public, dependabot is on, CI runs the full matrix on every push and passed (run 47475905557), and `teamhandoff@0.1.0` is on npm. The rest are open; see [CHECKLIST.md](CHECKLIST.md).
+**Status 2026-12-05:** steps 1 to 5, 7 and 8 are done: the repo is public, security settings are on, dependabot is on, CI runs the full matrix on every push and passed (run 47475905557), `teamhandoff@0.1.0` was published by hand, and `0.1.1` was staged by release-please and `release.yml` and approved by Irvin. Steps 6 and 9 are open; see [CHECKLIST.md](CHECKLIST.md).
 
 In this order:
 

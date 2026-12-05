@@ -1,7 +1,7 @@
-Release PR #2 (0.1.1) is open from release-please; its branch passes typecheck, lint and all tests.
-CHANGELOG.md and the Claude plugin.json are now in .prettierignore: release-please rewrites them in its own style.
-Release PRs opened by github-actions don't start CI, so check the branch locally before merging.
-Needs Irvin: merge PR #2, then approve the staged 0.1.1 on npmjs.com before 2026-12-07 04:53 UTC.
+teamhandoff 0.1.1 is live on npm, released by the workflow through trusted publishing and approved by Irvin.
+Checksum matches a local pack of tag v0.1.1, and both end-to-end runs from npm passed again.
+main is protected against deletion and force pushes (ruleset "Protect Main"), nothing else.
+Release flow from now on: feat/fix commits on main, release-please opens a PR, merge it, approve on npmjs.com.
 
 ## Now
 - Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
@@ -15,12 +15,11 @@ Needs Irvin: merge PR #2, then approve the staged 0.1.1 on npmjs.com before 2026
 - After editing a docs page run npm run docs:llms (a test fails when llms.txt is stale); after changing scripts/demo.ts run npm run docs:demo
 
 ## Next for you
-- [ ] Work through docs/launch/CHECKLIST.md (skill install check, plugin install check, demo GIF, read the docs)
-- [ ] Merge release PR #2, then approve the staged 0.1.1 on npmjs.com (Account > Staged Packages) before 2026-12-07 04:53 UTC
-- [ ] Settings > Security: private vulnerability reporting, secret scanning, push protection
+- [ ] Work through docs/launch/CHECKLIST.md (skill install check, plugin install check, read the docs)
+- [ ] Leave dependabot PR #1 (@types/node 26) unmerged; Node 22 is the minimum we support
 - [ ] Review spec changes 19 to 28 in SPEC.md (27 tagline and benchmark wording; 28 demo and staged releases)
 - [ ] Try the Codex, Gemini, Cursor or Copilot hooks for real if you have one installed; they are UNVERIFIED
-- [ ] Go public only by following docs/launch/GO-PUBLIC.md
+- [ ] Optional: docs site on GitHub Pages (GO-PUBLIC.md step 6), launch posts (step 9)
 
 ## Decisions in force
 - 2026-12-03 | Hook commands are shell form `node "<launcher>" <event> --agent <name>` | older Claude versions lack exec-form args (spec change 20) | d794908
@@ -43,11 +42,12 @@ Needs Irvin: merge PR #2, then approve the staged 0.1.1 on npmjs.com before 2026
 - 2026-12-04 | Timing tests live in *.timing.test.ts and run as a separate Vitest group after the rest | parallel test files slowed the idle hook past its budget on CI | 86023cc
 - 2026-12-04 | The pull hook returns early when HEAD equals the last seen commit | M6 folder checks pushed the idle hook past 200 ms on CI (SPEC 12) | a4b14c2
 - 2026-12-04 | Docs site uses VitePress 2.0.0-alpha.21, pinned | 1.6.4 brings a Vite with high-severity advisories (spec change 26) | 3b4ccd5
-- 2026-12-04 | Release workflow is manual dispatch only and never publishes from a private repo | release PRs would run the full CI matrix (spec change 26) | 4c2b93f
+- 2026-12-05 | main ruleset blocks deletion and force pushes only, no required reviews or checks | a solo maintainer can't approve their own PRs and release PRs don't run CI | 452121e
 - 2026-12-04 | Public docs quote the benchmark as with-versus-without changes per commit style, raw table only on the benchmark page | Irvin asked to lead with improvements, not 100% scores (spec change 27) | b1b6a45
 - 2026-12-04 | npm releases are staged by the workflow and approved by Irvin on npmjs.com; the trusted publisher cannot publish directly | a compromised workflow cannot put a version live (npm recommends it, spec change 28) | 867cb49
 
 ## History
+- 2026-12-05 452121e | 0.1.1 released through trusted publishing, verified from npm, main protected
 - 2026-12-05 0b8fa5a | release PR #2 for 0.1.1 opened, formatter skips release-please files
 - 2026-12-04 867cb49 | README demo, staged npm releases on push, Release-As 0.1.1
 - 2026-12-04 d3776ba | 0.1.0 on npm, end-to-end checks from npm, full CI on every push, dependabot on
@@ -57,7 +57,6 @@ Needs Irvin: merge PR #2, then approve the staged 0.1.1 on npmjs.com before 2026
 - 2026-12-04 c8c4340 | M8 docs and launch files, M9 release dry run, context command, review fixes
 - 2026-12-04 b2d0cfe | CI paused until 2027-01-01 (Actions minutes)
 - 2026-12-04 d4c9b34 | idle pull hook down to 2 git calls
-- 2026-12-04 a4b14c2 | idle pull hook skips folder checks when HEAD hasn't moved (M6 slowdown)
-- 2026-W49 | 9 handoffs: idle hook timing test runs alone after the others (CI fix); bench repos build on Windows (CI fix); M7 benchmark, review fixes, two real...
+- 2026-W49 | 10 handoffs: idle pull hook skips folder checks when HEAD hasn't moved (M6 slowdown); idle hook timing test runs alone after the others (CI fix)...
 
 <!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/IrvinSivya/teamhandoff -->
