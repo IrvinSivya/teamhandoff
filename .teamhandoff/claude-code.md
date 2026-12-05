@@ -1,8 +1,8 @@
-M7 is in: `npm run bench` runs Claude Code on three fixture repos with and without teamhandoff (2e8eb2b).
-Result (bench/results/2026-12-04-claude-2.md, opus, N = 15): 100% with teamhandoff; without it 100% on detailed commits, 71.8% on terse ones.
-The first full run had three answer keys that marked right answers wrong; fixed and explained in bench/results/README.md.
-Both runs cost about USD 10.90. Next is M8, docs.
-CI is paused until 2027-01-01: Actions minutes are 90% used. Run all checks locally and put [skip ci] in commits.
+M8 and M9 are in: README, docs site (VitePress, local only), llms.txt, compare page, FAQ, launch drafts, GO-PUBLIC.md and CHECKLIST.md in docs/launch/.
+New command: `npx teamhandoff context` prints what the agent gets at session start (spec change 26).
+Release pipeline is dry run only: release.yml runs by manual dispatch and can't publish from a private repo.
+CI is paused until 2027-01-01 (Actions minutes): everything since b2d0cfe was checked locally on macOS only. Use [skip ci] on every commit.
+Start with docs/launch/CHECKLIST.md: it lists what only you can do before going public.
 
 ## Now
 - Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
@@ -11,13 +11,16 @@ CI is paused until 2027-01-01: Actions minutes are 90% used. Run all checks loca
 - All 5 agents have adapters; Claude hooks go in .claude/settings.local.json, the other 4 in user-level files
 - All state.json writes go through updateState (locked read-modify-write); use it for any new field
 - Benchmark lives in bench/ (not in the npm package); results in bench/results/, docs quote only those files
+- Agent context and pull output show at most 5 warnings (capWarnings in src/core/catchup.ts)
+- Docs pages are docs/*.md; benchmark numbers sit inside bench:start/bench:end markers and a test checks them against bench/results/
+- After editing a docs page run npm run docs:llms (a test fails when llms.txt is stale)
 
 ## Next for you
-- [ ] Review spec changes 19 to 25 in SPEC.md (24 covers strict mode limits, 25 the benchmark)
-- [ ] Read bench/results/README.md before quoting any benchmark number
-- [ ] Run the manual skill check: DISABLE_TELEMETRY=1 npx skills add ~/teamhandoff -a claude-code -y (in an empty temp folder)
+- [ ] Work through docs/launch/CHECKLIST.md (skill install check, plugin install check, demo GIF, read the docs)
+- [ ] After 2027-01-01: dispatch CI (full matrix) and the Release workflow with dry_run on
+- [ ] Review spec changes 19 to 26 in SPEC.md (26 covers docs, `context` and the release workflow)
 - [ ] Try the Codex, Gemini, Cursor or Copilot hooks for real if you have one installed; they are UNVERIFIED
-- [ ] Add a plugin icon (plugins/claude/.claude-plugin/icon.png)
+- [ ] Go public only by following docs/launch/GO-PUBLIC.md
 
 ## Decisions in force
 - 2026-12-03 | Hook commands are shell form `node "<launcher>" <event> --agent <name>` | older Claude versions lack exec-form args (spec change 20) | d794908
@@ -39,9 +42,12 @@ CI is paused until 2027-01-01: Actions minutes are 90% used. Run all checks loca
 - 2026-12-04 | Answer keys changed only with the reason recorded and the old run kept | changing keys after seeing results must stay checkable | 6e99b0c
 - 2026-12-04 | Timing tests live in *.timing.test.ts and run as a separate Vitest group after the rest | parallel test files slowed the idle hook past its budget on CI | 86023cc
 - 2026-12-04 | The pull hook returns early when HEAD equals the last seen commit | M6 folder checks pushed the idle hook past 200 ms on CI (SPEC 12) | a4b14c2
+- 2026-12-04 | Docs site uses VitePress 2.0.0-alpha.21, pinned | 1.6.4 brings a Vite with high-severity advisories (spec change 26) | 3b4ccd5
+- 2026-12-04 | Release workflow is manual dispatch only and never publishes from a private repo | release PRs would run the full CI matrix (spec change 26) | 4c2b93f
 - 2026-12-04 | No CI runs until 2027-01-01: every commit gets [skip ci], no workflow dispatch | 1,802 of 2,000 free Actions minutes used, more would be billed; last full matrix pass was b2d0cfe | b2d0cfe
 
 ## History
+- 2026-12-04 c8c4340 | M8 docs and launch files, M9 release dry run, context command, review fixes
 - 2026-12-04 b2d0cfe | CI paused until 2027-01-01 (Actions minutes)
 - 2026-12-04 d4c9b34 | idle pull hook down to 2 git calls
 - 2026-12-04 a4b14c2 | idle pull hook skips folder checks when HEAD hasn't moved (M6 slowdown)
@@ -51,7 +57,6 @@ CI is paused until 2027-01-01: Actions minutes are 90% used. Run all checks loca
 - 2026-12-04 c797a8a | format fix after M6 CI failure
 - 2026-12-04 9128a2d | M6 tamper evidence, verify, init --strict, review fixes
 - 2026-12-04 3190edd | M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging
-- 2026-12-04 1286045 | M4 headless write at pre-push, review and Windows fixes
-- 2026-W49 | 2 handoffs: M3 Claude adapter, plugin files, M2 review fixes; set up teamhandoff
+- 2026-W49 | 3 handoffs: M4 headless write at pre-push, review and Windows fixes; M3 Claude adapter, plugin files, M2 review fixes; set up teamhandoff
 
 <!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/OWNER/teamhandoff -->
