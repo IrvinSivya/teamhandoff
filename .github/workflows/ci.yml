@@ -39,3 +39,5 @@ jobs:
       - run: npm run lint
       - run: npm run build
       - run: npx vitest run --coverage
+      - run: npm run docs:build
+        if: matrix.os == 'ubuntu-latest'

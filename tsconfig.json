@@ -20,5 +20,13 @@
     "declaration": false,
     "noEmit": true
   },
-  "include": ["src", "test", "bench", "vitest.config.ts", "eslint.config.js"]
+  "include": [
+    "src",
+    "test",
+    "bench",
+    "vitest.config.ts",
+    "eslint.config.js",
+    "scripts",
+    "docs/.vitepress/config.ts"
+  ]
 }

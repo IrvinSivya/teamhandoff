@@ -29,7 +29,7 @@ export const SECTION_TITLES: Readonly<Record<SectionKey, string>> = {
 /** Current file format version, written into the footer. */
 export const FORMAT_VERSION = 1;
 
-/** Default project link in the footer; OWNER is replaced at launch. */
+/** Default project link in the footer; `npm run launch:owner` fills in the owner at launch. */
 export const PROJECT_URL = 'https://github.com/OWNER/teamhandoff';
 
 export interface Footer {
