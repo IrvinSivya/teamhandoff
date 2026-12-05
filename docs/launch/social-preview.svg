@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <rect width="1280" height="640" fill="#0f172a"/>
+  <text x="96" y="170" font-family="Helvetica, Arial, sans-serif" font-size="88" font-weight="700" fill="#f8fafc">teamhandoff</text>
+  <text x="96" y="240" font-family="Helvetica, Arial, sans-serif" font-size="44" fill="#93c5fd">Pull. Know what your teammate did.</text>
+  <rect x="96" y="300" width="1088" height="250" rx="14" fill="#020617" stroke="#334155" stroke-width="2"/>
+  <g font-family="Menlo, Consolas, monospace" font-size="27">
+    <text x="128" y="352" fill="#94a3b8">$ git pull</text>
+    <text x="128" y="398" fill="#f8fafc">alex-kim (f810d93):</text>
+    <text x="128" y="440" fill="#e2e8f0">  swapped prisma for drizzle, it kept breaking on the edge.</text>
+    <text x="128" y="482" fill="#e2e8f0">  can you do the settings page next? don't rename the</text>
+    <text x="128" y="524" fill="#e2e8f0">  columns in src/db/schema.ts, the mobile app reads them</text>
+  </g>
+  <text x="96" y="604" font-family="Helvetica, Arial, sans-serif" font-size="28" fill="#94a3b8">Claude Code, Codex, Gemini CLI, Cursor, Copilot. Git only, no server.</text>
+</svg>

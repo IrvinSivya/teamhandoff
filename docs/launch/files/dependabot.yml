@@ -1,0 +1,22 @@
+# Dependabot config to move to .github/dependabot.yml after going public.
+# Kept out of .github/ while private: its pull requests would run the full CI
+# matrix and use up the private repo's Actions minutes.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      dev-tools:
+        patterns: ['*']
+    ignore:
+      # typescript-eslint doesn't support TypeScript 7 yet (CLAUDE.md).
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
+      # The docs site is pinned to a VitePress 2 alpha on purpose (SPEC change 26).
+      - dependency-name: vitepress
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
