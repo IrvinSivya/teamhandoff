@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { buildDemo } from '../../scripts/demo.ts';
 import { buildLlms, PAGES } from '../../scripts/llms.ts';
 import { lintHandoff } from '../../src/core/lint.js';
 
@@ -199,6 +200,16 @@ describe('docs', () => {
       return /\d%/.test(outside);
     });
     expect(offenders.map((file) => path.relative(ROOT, file))).toEqual([]);
+  });
+
+  it('show the README demo, and the demo file is up to date', () => {
+    const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8');
+    // The demo is the first thing under the title and subtitle.
+    expect(readme.split('\n')[4]).toMatch(/^!\[[^\]]+\]\(docs\/public\/demo\.svg\)$/);
+    expect(
+      fs.readFileSync(path.join(ROOT, 'docs/public/demo.svg'), 'utf8'),
+      'run npm run docs:demo',
+    ).toBe(buildDemo());
   });
 
   it('list every docs page in llms.txt, and the llms files are up to date', () => {

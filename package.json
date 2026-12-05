@@ -46,6 +46,7 @@
     "coverage": "vitest run --coverage",
     "prepack": "npm run build",
     "docs:llms": "node scripts/llms.ts",
+    "docs:demo": "node scripts/demo.ts",
     "docs:build": "node scripts/llms.ts && vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "launch:owner": "node scripts/replace-owner.ts"

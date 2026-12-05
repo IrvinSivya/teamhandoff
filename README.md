@@ -2,6 +2,8 @@
 
 See what they changed, and why, before you write a line.
 
+![Sam runs git pull and sees Alex's handoff message, then asks Claude Code what to do next; it answers from the handoff](docs/public/demo.svg)
+
 **How do I share Claude Code (or Codex, Cursor, Gemini CLI, Copilot) context with my teammate?** Install teamhandoff: each person's agent keeps `.teamhandoff/<name>.md` up to date, and your agent reads your teammate's file on pull.
 
 ```text
