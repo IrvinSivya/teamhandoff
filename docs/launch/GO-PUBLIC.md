@@ -65,6 +65,8 @@ gh search repos teamhandoff --limit 10
 
 ## 6. Turn things on after visibility flips
 
+**Status 2026-12-04:** steps 1, 3, 4, 5 and 7 (first publish) are done: the repo is public, dependabot is on, CI runs the full matrix on every push and passed (run 47475905557), and `teamhandoff@0.1.0` is on npm. The rest are open; see [CHECKLIST.md](CHECKLIST.md).
+
 In this order:
 
 1. Irvin makes the repo public: **Settings > General > Danger Zone > Change visibility**.

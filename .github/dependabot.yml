@@ -1,6 +1,5 @@
-# Dependabot config to move to .github/dependabot.yml after going public.
-# Kept out of .github/ while private: its pull requests would run the full CI
-# matrix and use up the private repo's Actions minutes.
+# Dependabot: weekly update pull requests for npm packages and GitHub Actions.
+# Turned on at launch, once the repo was public and Actions minutes were free.
 version: 2
 updates:
   - package-ecosystem: npm
