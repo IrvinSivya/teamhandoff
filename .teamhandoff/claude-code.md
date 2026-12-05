@@ -1,7 +1,7 @@
-OWNER placeholder is now IrvinSivya everywhere it should be (f63d212); GO-PUBLIC.md step 4 marked done.
-Benchmark cost lines now say the USD figure is the API price Claude Code reports; the runs used a Claude plan login.
-Pre-public safety re-check: 48 commits scanned, only made-up test keys, noreply emails only, no repo secrets, workflows read-only or dispatch-only.
-CI still paused while private ([skip ci] on every commit); going public makes Actions free, then dispatch the full matrix.
+New one-liner: "Know what your collaborator did." (spec change 27). README, docs, CLI help, package.json, llms and the social image all use it.
+Benchmark is now quoted as with-versus-without changes: terse commits 39% more right answers and 37% fewer input tokens; detailed commits no change and 13% fewer. Full table stays on docs/benchmark.md.
+The docs test works those figures out from bench/results and checks each row; tried 6 deliberate mistakes, all caught.
+Repo links now point to IrvinSivya/teamhandoff (f63d212). Pre-public safety re-check passed. CI still paused while private ([skip ci]).
 
 ## Now
 - Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
@@ -11,13 +11,13 @@ CI still paused while private ([skip ci] on every commit); going public makes Ac
 - All state.json writes go through updateState (locked read-modify-write); use it for any new field
 - Benchmark lives in bench/ (not in the npm package); results in bench/results/, docs quote only those files
 - Agent context and pull output show at most 5 warnings (capWarnings in src/core/catchup.ts)
-- Docs pages are docs/*.md; benchmark numbers sit inside bench:start/bench:end markers and a test checks them against bench/results/
+- Docs pages are docs/*.md; benchmark numbers sit inside bench:start/bench:end markers and a test checks them, and the with-versus-without figures, against bench/results/
 - After editing a docs page run npm run docs:llms (a test fails when llms.txt is stale)
 
 ## Next for you
 - [ ] Work through docs/launch/CHECKLIST.md (skill install check, plugin install check, demo GIF, read the docs)
 - [ ] Right after going public (or after 2027-01-01): dispatch CI (full matrix) and the Release workflow with dry_run on
-- [ ] Review spec changes 19 to 26 in SPEC.md (26 covers docs, `context` and the release workflow)
+- [ ] Review spec changes 19 to 27 in SPEC.md (26 covers docs, `context` and the release workflow; 27 the tagline and benchmark wording)
 - [ ] Try the Codex, Gemini, Cursor or Copilot hooks for real if you have one installed; they are UNVERIFIED
 - [ ] Go public only by following docs/launch/GO-PUBLIC.md
 
@@ -44,8 +44,10 @@ CI still paused while private ([skip ci] on every commit); going public makes Ac
 - 2026-12-04 | Docs site uses VitePress 2.0.0-alpha.21, pinned | 1.6.4 brings a Vite with high-severity advisories (spec change 26) | 3b4ccd5
 - 2026-12-04 | Release workflow is manual dispatch only and never publishes from a private repo | release PRs would run the full CI matrix (spec change 26) | 4c2b93f
 - 2026-12-04 | No CI runs until 2027-01-01: every commit gets [skip ci], no workflow dispatch | 1,802 of 2,000 free Actions minutes used, more would be billed; last full matrix pass was b2d0cfe | b2d0cfe
+- 2026-12-04 | Public docs quote the benchmark as with-versus-without changes per commit style, raw table only on the benchmark page | Irvin asked to lead with improvements, not 100% scores (spec change 27) | b1b6a45
 
 ## History
+- 2026-12-04 b1b6a45 | new one-liner, benchmark quoted as improvements, test checks the worked-out figures
 - 2026-12-04 f63d212 | OWNER replaced with IrvinSivya, benchmark cost wording, pre-public safety re-check
 - 2026-12-04 c8c4340 | M8 docs and launch files, M9 release dry run, context command, review fixes
 - 2026-12-04 b2d0cfe | CI paused until 2027-01-01 (Actions minutes)
@@ -55,7 +57,6 @@ CI still paused while private ([skip ci] on every commit); going public makes Ac
 - 2026-12-04 76bdb01 | bench repos build on Windows (CI fix)
 - 2026-12-04 a7d8253 | M7 benchmark, review fixes, two real runs
 - 2026-12-04 c797a8a | format fix after M6 CI failure
-- 2026-12-04 9128a2d | M6 tamper evidence, verify, init --strict, review fixes
-- 2026-W49 | 4 handoffs: M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging; M4 headless write at pre-push, review and Windows fixes; M3 Claude...
+- 2026-W49 | 5 handoffs: M6 tamper evidence, verify, init --strict, review fixes; M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging; M4 headless...
 
 <!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/IrvinSivya/teamhandoff -->
