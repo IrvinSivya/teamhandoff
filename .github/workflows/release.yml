@@ -1,11 +1,14 @@
-# Release pipeline (SPEC 16, spec change 15). While the repo is private this runs
-# only by manual dispatch, and publishing is always a dry run: release-please and
-# the real publish step both refuse to run from a private repo or when dry_run is set.
-# Launch steps (push trigger, first publish by hand, trusted publishing) are in
-# docs/launch/GO-PUBLIC.md.
+# Release pipeline (SPEC 16, spec changes 15 and 28). On every push to main,
+# release-please opens or updates the release pull request; merging it tags a
+# release, and the publish job then stages the new version on npm with
+# `npm stage publish` (trusted publishing, no token). A staged version goes live
+# only after Irvin approves it on npmjs.com with 2FA. Manual dispatch with
+# dry_run on (the default) only shows what would be published.
 name: Release
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       dry_run:
@@ -58,6 +61,10 @@ jobs:
       - name: Publish (dry run)
         if: ${{ inputs.dry_run || github.event.repository.private }}
         run: npm publish --dry-run
-      - name: Publish
+      # npm stage publish needs npm 11.15.0 or newer; Node 24 may bundle an older 11.x.
+      - name: Update npm
         if: ${{ !inputs.dry_run && !github.event.repository.private }}
-        run: npm publish --provenance --access public
+        run: npm install -g npm@^11.15.0
+      - name: Stage on npm (goes live after approval on npmjs.com)
+        if: ${{ !inputs.dry_run && !github.event.repository.private }}
+        run: npm stage publish --provenance --access public

@@ -72,11 +72,14 @@ describe('release-please config', () => {
     expect(source).toContain(`VERSION = '${String(version)}'; // x-release-please-version`);
   });
 
-  it('never really publishes from a private repo or a dry run', () => {
+  it('never really publishes from a private repo or a dry run, and only stages', () => {
     const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/release.yml'), 'utf8');
     expect(workflow).toContain('id-token: write');
-    // Dispatch only while private; GO-PUBLIC.md says to add the push trigger and drop this check.
-    expect(workflow).not.toMatch(/^\s+push:/m);
+    // Release automation runs on pushes to main only (spec change 28).
+    expect(workflow).toMatch(/^on:\n {2}push:\n {4}branches: \[main\]\n/m);
+    // Trusted publishing only allows staging; a version goes live after approval with 2FA.
+    expect(workflow).not.toMatch(/run: npm publish(?! --dry-run)/);
+    expect(workflow).toContain('npm install -g npm@^11.15.0');
     const lines = workflow.split('\n');
     const dryPublish = lines.findIndex((line) => line.includes('run: npm publish --dry-run'));
     expect(lines[dryPublish - 1]).toContain(
@@ -87,7 +90,7 @@ describe('release-please config', () => {
     ); // release-please job
     const realPublish = workflow
       .split('\n')
-      .findIndex((line) => line.includes('npm publish --provenance'));
+      .findIndex((line) => line.includes('npm stage publish --provenance'));
     expect(workflow.split('\n')[realPublish - 1]).toContain(
       'if: ${{ !inputs.dry_run && !github.event.repository.private }}',
     );

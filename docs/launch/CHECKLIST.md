@@ -16,13 +16,15 @@ Status of the build brief's "done means" list, and what is left for Irvin. Updat
 
 ## Only Irvin can do these
 
-- [ ] **Security settings** (Settings > Security): private vulnerability reporting (SECURITY.md points to it), secret scanning and push protection.
-- [ ] **Trusted publishing** on npmjs.com (package settings): add GitHub Actions, repo `IrvinSivya/teamhandoff`, workflow `release.yml`. Then the build agent turns on release automation (GO-PUBLIC step 6.8).
-- [ ] **Repo metadata**: description, topics, homepage and social preview image from [repo-metadata.md](repo-metadata.md).
+- [x] **Security settings**: private vulnerability reporting, secret scanning, Dependabot alerts, code scanning (done by Irvin 2026-12-04).
+- [x] **Trusted publishing** on npmjs.com: GitHub Actions, `IrvinSivya/teamhandoff`, `release.yml`, staging only (no direct `npm publish`). It must complete one publish before 2026-12-07 04:53 UTC to be validated.
+- [ ] **Allow GitHub Actions to create pull requests** (Settings > Actions > General > Workflow permissions), so release-please can open release pull requests.
+- [ ] **Release 0.1.1 and approve it**: merge the release pull request, then approve the staged version on npmjs.com (Account > Staged Packages). This validates trusted publishing.
+- [x] **Repo metadata**: description, topics and homepage (npm page until the docs site is online) set by the build agent; social preview uploaded by Irvin.
 - [ ] **Skill install check.** In an empty temp folder: `DISABLE_TELEMETRY=1 npx skills add IrvinSivya/teamhandoff -a claude-code -y`, then check that `.claude/skills/teamhandoff/SKILL.md` exists.
 - [ ] **Try the UNVERIFIED adapters** if you have Codex, Gemini CLI, Cursor or Copilot. Mark each one tested in `README.md` and `docs/agents.md` only after a real run.
 - [ ] **Claude Code plugin install check**: `/plugin marketplace add IrvinSivya/teamhandoff`, then `/plugin install teamhandoff@teamhandoff`, then start a session in a repo with teamhandoff.
-- [ ] **Demo GIF or recording** for the README (SPEC 19 item 3): push, pull, terminal message, agent already knows.
+- [x] **Demo** at the top of the README: animated SVG from real output (spec change 28). A screen recording of a real Claude Code session could replace it later.
 - [ ] **Read the docs once** for anything wrong or unclear: `npm run docs:build && npm run docs:preview`.
-- [ ] **Review spec changes 19 to 27** in `SPEC.md`.
+- [ ] **Review spec changes 19 to 28** in `SPEC.md`.
 - [ ] **Launch posts** from the drafts in this folder (SPEC section 21).
