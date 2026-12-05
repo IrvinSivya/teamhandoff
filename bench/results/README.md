@@ -26,7 +26,7 @@ answers with them turns 8 answers from wrong to right, all in "with"
 conditions, none in "without". The second run used the fixed keys from the
 start. The first run is kept so the change can be checked.
 
-Both runs together cost about USD 10.90.
+Claude Code reported about USD 10.90 for both runs together. That is the API price; these runs used a Claude plan login, so they counted toward plan usage and nothing extra was billed. The "Cost" column in the tables is the same API-price figure.
 
 Read these numbers with the limits in [../README.md](../README.md#limits): three
 small fixtures and handoffs written by the teamhandoff author, keyword grading.

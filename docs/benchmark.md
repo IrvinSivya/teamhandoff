@@ -37,7 +37,7 @@ Source: [bench/results/2026-12-04-claude-2.md](https://github.com/IrvinSivya/tea
 - One headless Claude Code call per repo and run answers all 13 questions. Each run uses a fresh repo in its own temp folder, with read and search tools and read-only git commands only, and without the user's own settings, plugins or MCP servers.
 - Answers are graded by keyword match against answer keys in `bench/fixtures/`. Failed runs would be counted separately, not scored as 0.
 
-Run it yourself from a clone of this repo. It costs API tokens; the results file lists the cost of each condition.
+Run it yourself from a clone of this repo. It uses tokens: on a Claude plan they count toward your usage, with an API key they are billed. The results file lists the API-price cost Claude Code reports for each condition.
 
 ```bash
 npm run bench -- --agent claude --runs 5
