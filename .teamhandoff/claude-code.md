@@ -1,7 +1,7 @@
-New one-liner: "Know what your collaborator did." (spec change 27). README, docs, CLI help, package.json, llms and the social image all use it.
-Benchmark is now quoted as with-versus-without changes: terse commits 39% more right answers and 37% fewer input tokens; detailed commits no change and 13% fewer. Full table stays on docs/benchmark.md.
-The docs test works those figures out from bench/results and checks each row; tried 6 deliberate mistakes, all caught.
-Repo links now point to IrvinSivya/teamhandoff (f63d212). Pre-public safety re-check passed. CI still paused while private ([skip ci]).
+Repo is public now, so Actions minutes are free: CI runs again on push, no more [skip ci].
+Version is 0.1.0 everywhere (package.json, version.ts, manifests, release-please manifest), ready for Irvin's first npm publish by hand.
+Release workflow dry run passed on GitHub (f7890cd); full CI matrix dispatched on f7890cd.
+npm pack: 79 files, 97 kB, no stale build files. New one-liner and benchmark wording landed in b1b6a45.
 
 ## Now
 - Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
@@ -16,7 +16,8 @@ Repo links now point to IrvinSivya/teamhandoff (f63d212). Pre-public safety re-c
 
 ## Next for you
 - [ ] Work through docs/launch/CHECKLIST.md (skill install check, plugin install check, demo GIF, read the docs)
-- [ ] Right after going public (or after 2027-01-01): dispatch CI (full matrix) and the Release workflow with dry_run on
+- [ ] Publish 0.1.0 to npm by hand from the repo folder (npm publish), then set up trusted publishing for release.yml
+- [ ] Settings > Security: private vulnerability reporting, secret scanning, push protection
 - [ ] Review spec changes 19 to 27 in SPEC.md (26 covers docs, `context` and the release workflow; 27 the tagline and benchmark wording)
 - [ ] Try the Codex, Gemini, Cursor or Copilot hooks for real if you have one installed; they are UNVERIFIED
 - [ ] Go public only by following docs/launch/GO-PUBLIC.md
@@ -43,10 +44,10 @@ Repo links now point to IrvinSivya/teamhandoff (f63d212). Pre-public safety re-c
 - 2026-12-04 | The pull hook returns early when HEAD equals the last seen commit | M6 folder checks pushed the idle hook past 200 ms on CI (SPEC 12) | a4b14c2
 - 2026-12-04 | Docs site uses VitePress 2.0.0-alpha.21, pinned | 1.6.4 brings a Vite with high-severity advisories (spec change 26) | 3b4ccd5
 - 2026-12-04 | Release workflow is manual dispatch only and never publishes from a private repo | release PRs would run the full CI matrix (spec change 26) | 4c2b93f
-- 2026-12-04 | No CI runs until 2027-01-01: every commit gets [skip ci], no workflow dispatch | 1,802 of 2,000 free Actions minutes used, more would be billed; last full matrix pass was b2d0cfe | b2d0cfe
 - 2026-12-04 | Public docs quote the benchmark as with-versus-without changes per commit style, raw table only on the benchmark page | Irvin asked to lead with improvements, not 100% scores (spec change 27) | b1b6a45
 
 ## History
+- 2026-12-04 839f15a | repo public, version 0.1.0, release dry run green, CI matrix dispatched
 - 2026-12-04 b1b6a45 | new one-liner, benchmark quoted as improvements, test checks the worked-out figures
 - 2026-12-04 f63d212 | OWNER replaced with IrvinSivya, benchmark cost wording, pre-public safety re-check
 - 2026-12-04 c8c4340 | M8 docs and launch files, M9 release dry run, context command, review fixes
@@ -56,7 +57,6 @@ Repo links now point to IrvinSivya/teamhandoff (f63d212). Pre-public safety re-c
 - 2026-12-04 86023cc | idle hook timing test runs alone after the others (CI fix)
 - 2026-12-04 76bdb01 | bench repos build on Windows (CI fix)
 - 2026-12-04 a7d8253 | M7 benchmark, review fixes, two real runs
-- 2026-12-04 c797a8a | format fix after M6 CI failure
-- 2026-W49 | 5 handoffs: M6 tamper evidence, verify, init --strict, review fixes; M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging; M4 headless...
+- 2026-W49 | 6 handoffs: format fix after M6 CI failure; M6 tamper evidence, verify, init --strict, review fixes; M5 adapters for Codex, Gemini, Cursor, Copilot...
 
 <!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/IrvinSivya/teamhandoff -->
