@@ -4,7 +4,7 @@
 
 Install in each clone with `npx teamhandoff init` (Node.js 22 or newer). MIT license.
 
-<!-- https://OWNER.github.io/teamhandoff/getting-started.md -->
+<!-- https://irvinsivya.github.io/teamhandoff/getting-started.md -->
 
 # Install teamhandoff
 
@@ -83,9 +83,9 @@ With `none`, the AGENTS.md block and the git hooks still work.
 
 These add the agent side only, and are not yet tested end to end. Run `npx teamhandoff init` once per clone too, for the git hooks.
 
-- **Skill**: `npx skills add OWNER/teamhandoff -a claude-code` installs `skills/teamhandoff/SKILL.md`, which teaches the agent how to read and write handoff files.
-- **Claude Code plugin**: the marketplace file is `.claude-plugin/marketplace.json` and the plugin is in `plugins/claude/`. In Claude Code: `/plugin marketplace add OWNER/teamhandoff`, then `/plugin install teamhandoff@teamhandoff`.
-- **Gemini CLI extension**: `gemini extensions install https://github.com/OWNER/teamhandoff`.
+- **Skill**: `npx skills add IrvinSivya/teamhandoff -a claude-code` installs `skills/teamhandoff/SKILL.md`, which teaches the agent how to read and write handoff files.
+- **Claude Code plugin**: the marketplace file is `.claude-plugin/marketplace.json` and the plugin is in `plugins/claude/`. In Claude Code: `/plugin marketplace add IrvinSivya/teamhandoff`, then `/plugin install teamhandoff@teamhandoff`.
+- **Gemini CLI extension**: `gemini extensions install https://github.com/IrvinSivya/teamhandoff`.
 
 ## Strict mode
 
@@ -108,7 +108,7 @@ It removes the AGENTS.md block and the CLAUDE.md line (only if `init` added them
 
 User-level agent hook files are shared by every repo on your machine, so they are removed only when no other repo still uses them.
 
-<!-- https://OWNER.github.io/teamhandoff/how-it-works.md -->
+<!-- https://irvinsivya.github.io/teamhandoff/how-it-works.md -->
 
 # How teamhandoff works
 
@@ -204,7 +204,7 @@ All settings are per clone, in `git config`:
 | `teamhandoff.footerLink`  | `false` to leave the project link out of your footer | `true`                |
 | `teamhandoff.github`      | your GitHub login, for strict mode                   | none                  |
 
-<!-- https://OWNER.github.io/teamhandoff/handoff-file.md -->
+<!-- https://irvinsivya.github.io/teamhandoff/handoff-file.md -->
 
 # The handoff file format
 
@@ -233,7 +233,7 @@ don't rename the columns in src/db/schema.ts, the mobile app reads them
 - 2026-W47 | 4 handoffs: landing page, deploy pipeline, first schema
 - 2026-10 | 9 handoffs: project setup, design system, hackathon MVP
 
-<!-- teamhandoff v1 | author: Alex Kim <alex@example.com> | https://github.com/OWNER/teamhandoff -->
+<!-- teamhandoff v1 | author: Alex Kim <alex@example.com> | https://github.com/IrvinSivya/teamhandoff -->
 ```
 
 ## The parts
@@ -269,7 +269,7 @@ npx teamhandoff lint --fix
 
 Only lowercase names (`a-z`, `0-9`, `-`) are read as handoff files. Any other file in `.teamhandoff/` is reported, because on macOS and Windows a file like `Alex-Kim.md` would overwrite `alex-kim.md`. The names `claude`, `agents` and `gemini` are reserved: agents would load `CLAUDE.md`, `AGENTS.md` or `GEMINI.md` as instructions on a disk that ignores letter case.
 
-<!-- https://OWNER.github.io/teamhandoff/agents.md -->
+<!-- https://irvinsivya.github.io/teamhandoff/agents.md -->
 
 # Supported agents
 
@@ -308,7 +308,7 @@ Every hook prints the agent's "allow" or "nothing to add" answer and exits 0 on 
 
 On a stale terminal push, teamhandoff can ask `claude`, `codex` or `gemini` (in that order, set by `teamhandoff.writeAgents`) to write the update. It tries only the first one installed. Each runs headless with no tools (Codex in its read-only sandbox). Cursor and Copilot are not used for this.
 
-<!-- https://OWNER.github.io/teamhandoff/cli.md -->
+<!-- https://irvinsivya.github.io/teamhandoff/cli.md -->
 
 # CLI reference
 
@@ -350,7 +350,7 @@ TEAMHANDOFF_SKIP=1 git push    # skip the pre-push hook once
 
 Settings in `git config` are listed in [How it works](./how-it-works.md#settings).
 
-<!-- https://OWNER.github.io/teamhandoff/benchmark.md -->
+<!-- https://irvinsivya.github.io/teamhandoff/benchmark.md -->
 
 # Benchmark
 
@@ -371,7 +371,7 @@ Run on 2026-12-04 with Claude Code 2.1.330, model claude-opus-5-5. N = 15 runs p
 
 <!-- bench:end -->
 
-Source: [bench/results/2026-12-04-claude-2.md](https://github.com/OWNER/teamhandoff/blob/main/bench/results/2026-12-04-claude-2.md), with every answer in the matching `.json` file.
+Source: [bench/results/2026-12-04-claude-2.md](https://github.com/IrvinSivya/teamhandoff/blob/main/bench/results/2026-12-04-claude-2.md), with every answer in the matching `.json` file.
 
 ## What it means
 
@@ -395,10 +395,10 @@ npm run bench -- --agent claude --runs 5
 ## Limits
 
 - Three small repos, and the teammate's handoff files were written by the teamhandoff author, not by an agent in real use.
-- Keyword grading can mark a right answer wrong or a vague one right. The first full run had three answer keys that were too strict; they were fixed, the first run is kept, and the change is explained in [bench/results/README.md](https://github.com/OWNER/teamhandoff/blob/main/bench/results/README.md).
+- Keyword grading can mark a right answer wrong or a vague one right. The first full run had three answer keys that were too strict; they were fixed, the first run is kept, and the change is explained in [bench/results/README.md](https://github.com/IrvinSivya/teamhandoff/blob/main/bench/results/README.md).
 - One agent and one model. Codex and Gemini CLI keep hooks in user-level config, so a benchmark run would edit the real setup; they are not benchmarked yet.
 
-<!-- https://OWNER.github.io/teamhandoff/security.md -->
+<!-- https://irvinsivya.github.io/teamhandoff/security.md -->
 
 # Security
 
@@ -455,9 +455,9 @@ teamhandoff makes no network calls. The only outside call is the agent CLI you a
 
 ## Reporting a problem
 
-See [SECURITY.md](https://github.com/OWNER/teamhandoff/blob/main/SECURITY.md).
+See [SECURITY.md](https://github.com/IrvinSivya/teamhandoff/blob/main/SECURITY.md).
 
-<!-- https://OWNER.github.io/teamhandoff/compare.md -->
+<!-- https://irvinsivya.github.io/teamhandoff/compare.md -->
 
 # Compared with other tools
 
@@ -510,7 +510,7 @@ Handover's "a command that must pass" is a stronger check that work is done than
 - It supports five agents with hooks (four of them not yet tested with the real agent, see [Supported agents](./agents.md)) and any agent that reads AGENTS.md.
 - It can't prevent tampering inside a shared repo; it makes it visible. See [Security](./security.md).
 
-<!-- https://OWNER.github.io/teamhandoff/faq.md -->
+<!-- https://irvinsivya.github.io/teamhandoff/faq.md -->
 
 # FAQ
 

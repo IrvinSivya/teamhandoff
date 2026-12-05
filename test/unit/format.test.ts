@@ -57,7 +57,7 @@ describe('parseHandoff / serializeHandoff', () => {
       authorName: 'irvin',
       authorEmail: 'irvin@example.com',
       github: null,
-      link: 'https://github.com/OWNER/teamhandoff',
+      link: 'https://github.com/IrvinSivya/teamhandoff',
     });
   });
 

@@ -6,7 +6,7 @@ Drafts only. Irvin submits each one after the repo is public. Disclose authorshi
 
 Use this line, adjusted to each list's format. If more adapters have been tested by launch, update the agent list here and in repo-metadata.md:
 
-- [teamhandoff](https://github.com/OWNER/teamhandoff): Share coding agent context with teammates through git. Each person's agent keeps `.teamhandoff/<name>.md` current before push; teammates see it on pull. Tested with Claude Code; hooks for Codex, Gemini CLI, Cursor and Copilot.
+- [teamhandoff](https://github.com/IrvinSivya/teamhandoff): Share coding agent context with teammates through git. Each person's agent keeps `.teamhandoff/<name>.md` current before push; teammates see it on pull. Tested with Claude Code; hooks for Codex, Gemini CLI, Cursor and Copilot.
 
 Where to submit:
 
@@ -20,7 +20,7 @@ Where to submit:
 This repo is its own marketplace (`.claude-plugin/marketplace.json`). Users add it with:
 
 ```text
-/plugin marketplace add OWNER/teamhandoff
+/plugin marketplace add IrvinSivya/teamhandoff
 /plugin install teamhandoff@teamhandoff
 ```
 
@@ -31,12 +31,12 @@ Short description: Hand off context between teammates' coding agents through git
 The repo root is the extension (`gemini-extension.json`, `hooks/hooks.json`). The gallery picks up public repos with the `gemini-cli-extension` topic. Install:
 
 ```bash
-gemini extensions install https://github.com/OWNER/teamhandoff
+gemini extensions install https://github.com/IrvinSivya/teamhandoff
 ```
 
 ## Skills (skills.sh)
 
-skills.sh lists a skill automatically after people install it with `npx skills add OWNER/teamhandoff`. Nothing to submit.
+skills.sh lists a skill automatically after people install it with `npx skills add IrvinSivya/teamhandoff`. Nothing to submit.
 
 ## claudemarketplaces.com and the tessl registry
 

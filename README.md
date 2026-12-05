@@ -31,7 +31,7 @@ It adds 3 things to your repo, which you commit:
 
 Everything else stays on your machine: git hooks in `.git/config`, state in `.git/teamhandoff/`, and agent hooks in local or user-level config (for Claude Code, `.claude/settings.local.json`). Teammates run `npx teamhandoff init` once after cloning, because git hooks don't travel with `git clone`.
 
-Other ways to install, for agents that support them (not yet tested end to end): `npx skills add OWNER/teamhandoff -a claude-code` (skill only), the Claude Code plugin in this repo (`plugins/claude/`), and the Gemini CLI extension (this repo's root). You still run `npx teamhandoff init` once per clone for the git hooks. Details: [docs/getting-started.md](docs/getting-started.md).
+Other ways to install, for agents that support them (not yet tested end to end): `npx skills add IrvinSivya/teamhandoff -a claude-code` (skill only), the Claude Code plugin in this repo (`plugins/claude/`), and the Gemini CLI extension (this repo's root). You still run `npx teamhandoff init` once per clone for the git hooks. Details: [docs/getting-started.md](docs/getting-started.md).
 
 ## Benchmark
 
@@ -73,7 +73,7 @@ don't rename the columns in src/db/schema.ts, the mobile app reads them
 - 2026-12-04 22e52e4 | Drizzle schema, started settings form
 - 2026-12-04 0e4de64 | set up teamhandoff
 
-<!-- teamhandoff v1 | author: Alex Kim <alex@example.com> | https://github.com/OWNER/teamhandoff -->
+<!-- teamhandoff v1 | author: Alex Kim <alex@example.com> | https://github.com/IrvinSivya/teamhandoff -->
 ```
 
 The casual message at the top is replaced on every handoff. "Decisions in force" keeps only decisions that still hold; a reversed decision moves to History as a `REVERSED:` line. History rolls up by week and month, so the file stays under 150 lines. Format details: [docs/handoff-file.md](docs/handoff-file.md).

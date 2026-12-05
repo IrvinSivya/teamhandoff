@@ -6,4 +6,4 @@ In short: be respectful and welcoming, give and take feedback kindly, and focus 
 
 ## Reporting
 
-Report unacceptable behavior privately to the maintainer through the contact listed on the [OWNER GitHub profile](https://github.com/OWNER). Reports are kept confidential. The maintainer may remove comments, commits or issues, or ban contributors, for behavior that breaks this code.
+Report unacceptable behavior privately to the maintainer through the contact listed on the [IrvinSivya GitHub profile](https://github.com/IrvinSivya). Reports are kept confidential. The maintainer may remove comments, commits or issues, or ban contributors, for behavior that breaks this code.

@@ -59,4 +59,4 @@ Start with docs/launch/CHECKLIST.md: it lists what only you can do before going 
 - 2026-12-04 3190edd | M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging
 - 2026-W49 | 3 handoffs: M4 headless write at pre-push, review and Windows fixes; M3 Claude adapter, plugin files, M2 review fixes; set up teamhandoff
 
-<!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/OWNER/teamhandoff -->
+<!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/IrvinSivya/teamhandoff -->

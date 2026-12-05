@@ -64,7 +64,7 @@ function fixture(name: string): GithubCommit {
 }
 
 const FOOTER = (login: string) =>
-  `<!-- teamhandoff v1 | author: Alex Kim <alex@example.com> | github: ${login} | https://github.com/OWNER/teamhandoff -->`;
+  `<!-- teamhandoff v1 | author: Alex Kim <alex@example.com> | github: ${login} | https://github.com/IrvinSivya/teamhandoff -->`;
 
 describe('footerLogin', () => {
   it('reads the login from the last line', () => {

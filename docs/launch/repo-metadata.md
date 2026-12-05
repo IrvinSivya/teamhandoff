@@ -3,9 +3,9 @@
 Set these on GitHub after the repo goes public: the gear next to **About** on the repo page, and **Settings > General > Social preview**. Or with `gh`, after `npm run launch:owner -- <login>` has filled in the owner:
 
 ```bash
-gh repo edit OWNER/teamhandoff \
+gh repo edit IrvinSivya/teamhandoff \
   --description "Share AI coding agent context with your teammates through git. Each person's agent (Claude Code, Codex, Cursor, Gemini CLI, Copilot) keeps .teamhandoff/<name>.md up to date; your teammate sees it on pull. No server, no AI tokens on pull." \
-  --homepage "https://OWNER.github.io/teamhandoff/" \
+  --homepage "https://irvinsivya.github.io/teamhandoff/" \
   --add-topic claude-code --add-topic codex --add-topic cursor --add-topic gemini-cli \
   --add-topic github-copilot --add-topic agents-md --add-topic claude-md --add-topic ai-agents \
   --add-topic context-handoff --add-topic hackathon --add-topic developer-tools \
@@ -24,7 +24,7 @@ The last one is needed for the Gemini CLI extension gallery.
 
 ## Homepage
 
-`https://OWNER.github.io/teamhandoff/` (the docs site, after it is deployed to GitHub Pages).
+`https://irvinsivya.github.io/teamhandoff/` (the docs site, after it is deployed to GitHub Pages).
 
 ## Social preview
 

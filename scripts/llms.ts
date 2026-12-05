@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SITE = 'https://OWNER.github.io/teamhandoff/';
+const SITE = 'https://irvinsivya.github.io/teamhandoff/';
 
 /** Docs pages in reading order. Each must have `title` and `description` frontmatter. */
 export const PAGES = [

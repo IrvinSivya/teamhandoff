@@ -3,8 +3,8 @@
   "version": "0.0.0",
   "description": "Hand off context between teammates' coding agents through git. Injects teammates' handoff notes at session start, asks the agent to update yours before a push, and nudges once at stop.",
   "author": { "name": "teamhandoff authors" },
-  "homepage": "https://github.com/OWNER/teamhandoff",
-  "repository": "https://github.com/OWNER/teamhandoff",
+  "homepage": "https://github.com/IrvinSivya/teamhandoff",
+  "repository": "https://github.com/IrvinSivya/teamhandoff",
   "license": "MIT",
   "keywords": ["handoff", "team", "git", "context", "agents"]
 }

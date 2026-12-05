@@ -50,6 +50,8 @@ npm run launch:owner -- <github-login>
 
 This replaces the `OWNER` placeholder in docs, manifests, the footer link and `package.json`, then prints what it changed. Run the checks, commit, push.
 
+**Done 2026-12-04** with `IrvinSivya` (25 files; all checks passed).
+
 Then set the description, topics, homepage and social preview from [repo-metadata.md](repo-metadata.md).
 
 ## 5. Confirm the name is still free

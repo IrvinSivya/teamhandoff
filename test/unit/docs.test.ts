@@ -14,7 +14,7 @@ const SKIP_DIRS = new Set(['node_modules', 'dist', 'coverage', '.git', 'cache', 
 const TEXT = /\.(ts|mts|js|mjs|md|json|yml|yaml|txt|svg|html)$/;
 /** U+2014, built from its code so this file doesn't contain one. */
 const EM_DASH = String.fromCharCode(0x2014);
-const OWNER_BLOB = 'https://github.com/OWNER/teamhandoff/blob/main/';
+const OWNER_BLOB = 'https://github.com/IrvinSivya/teamhandoff/blob/main/';
 
 function* walk(dir: string): Generator<string> {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

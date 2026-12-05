@@ -30,7 +30,7 @@ export const SECTION_TITLES: Readonly<Record<SectionKey, string>> = {
 export const FORMAT_VERSION = 1;
 
 /** Default project link in the footer; `npm run launch:owner` fills in the owner at launch. */
-export const PROJECT_URL = 'https://github.com/OWNER/teamhandoff';
+export const PROJECT_URL = 'https://github.com/IrvinSivya/teamhandoff';
 
 export interface Footer {
   version: number;

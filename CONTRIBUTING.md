@@ -11,7 +11,7 @@ The Codex CLI, Gemini CLI, Cursor and Copilot CLI adapters are UNVERIFIED: they 
 You need Node.js 22 or newer and git.
 
 ```bash
-git clone https://github.com/OWNER/teamhandoff.git
+git clone https://github.com/IrvinSivya/teamhandoff.git
 cd teamhandoff
 npm ci
 npm run build

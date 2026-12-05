@@ -54,7 +54,7 @@ describe('edit', () => {
     const text = templateHandoff(identity, '2026-12-03', 'abc1234');
     expect(lintHandoff(text, { today: '2026-12-03' })).toEqual([]);
     expect(text).toContain(
-      'author: Alex <alex@example.com> | https://github.com/OWNER/teamhandoff',
+      'author: Alex <alex@example.com> | https://github.com/IrvinSivya/teamhandoff',
     );
   });
 

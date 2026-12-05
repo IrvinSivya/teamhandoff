@@ -7,8 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'vitepress';
 
-const SITE = 'https://OWNER.github.io/teamhandoff/';
-const REPO = 'https://github.com/OWNER/teamhandoff';
+const SITE = 'https://irvinsivya.github.io/teamhandoff/';
+const REPO = 'https://github.com/IrvinSivya/teamhandoff';
 const DESCRIPTION =
   "Each person's AI coding agent keeps .teamhandoff/<name>.md up to date, and your agent reads your teammate's on pull. Git only, no server.";
 

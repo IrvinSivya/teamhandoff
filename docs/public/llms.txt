@@ -6,12 +6,12 @@ Install in each clone with `npx teamhandoff init` (Node.js 22 or newer). MIT lic
 
 ## Docs
 
-- [Install teamhandoff](https://OWNER.github.io/teamhandoff/getting-started.md): How to install teamhandoff in a git repo, what it adds, and how to remove it.
-- [How teamhandoff works](https://OWNER.github.io/teamhandoff/how-it-works.md): What happens on push, on pull and at agent session start, and how many tokens each step costs.
-- [The handoff file format](https://OWNER.github.io/teamhandoff/handoff-file.md): The sections of a .teamhandoff/<name>.md file, their limits, and how History rolls up.
-- [Supported agents](https://OWNER.github.io/teamhandoff/agents.md): Which coding agents teamhandoff supports, which hooks it uses for each, and which ones are tested with the real agent.
-- [CLI reference](https://OWNER.github.io/teamhandoff/cli.md): Every teamhandoff command, its options and examples.
-- [Benchmark](https://OWNER.github.io/teamhandoff/benchmark.md): Does an AI coding agent understand a teammate's work better with teamhandoff? Measured results with date, agent, model and N.
-- [Security](https://OWNER.github.io/teamhandoff/security.md): How teamhandoff handles prompt injection, command injection, tampering and secrets, and what it can't protect against.
-- [teamhandoff compared with other handoff tools](https://OWNER.github.io/teamhandoff/compare.md): An honest, dated comparison of teamhandoff with other AI agent handoff and memory tools, and with plain CLAUDE.md, AGENTS.md or HANDOFF.md files.
-- [FAQ](https://OWNER.github.io/teamhandoff/faq.md): Common questions about teamhandoff, answered directly.
+- [Install teamhandoff](https://irvinsivya.github.io/teamhandoff/getting-started.md): How to install teamhandoff in a git repo, what it adds, and how to remove it.
+- [How teamhandoff works](https://irvinsivya.github.io/teamhandoff/how-it-works.md): What happens on push, on pull and at agent session start, and how many tokens each step costs.
+- [The handoff file format](https://irvinsivya.github.io/teamhandoff/handoff-file.md): The sections of a .teamhandoff/<name>.md file, their limits, and how History rolls up.
+- [Supported agents](https://irvinsivya.github.io/teamhandoff/agents.md): Which coding agents teamhandoff supports, which hooks it uses for each, and which ones are tested with the real agent.
+- [CLI reference](https://irvinsivya.github.io/teamhandoff/cli.md): Every teamhandoff command, its options and examples.
+- [Benchmark](https://irvinsivya.github.io/teamhandoff/benchmark.md): Does an AI coding agent understand a teammate's work better with teamhandoff? Measured results with date, agent, model and N.
+- [Security](https://irvinsivya.github.io/teamhandoff/security.md): How teamhandoff handles prompt injection, command injection, tampering and secrets, and what it can't protect against.
+- [teamhandoff compared with other handoff tools](https://irvinsivya.github.io/teamhandoff/compare.md): An honest, dated comparison of teamhandoff with other AI agent handoff and memory tools, and with plain CLAUDE.md, AGENTS.md or HANDOFF.md files.
+- [FAQ](https://irvinsivya.github.io/teamhandoff/faq.md): Common questions about teamhandoff, answered directly.

@@ -30,7 +30,7 @@ don't rename the columns in src/db/schema.ts, the mobile app reads them
 - 2026-W47 | 4 handoffs: landing page, deploy pipeline, first schema
 - 2026-10 | 9 handoffs: project setup, design system, hackathon MVP
 
-<!-- teamhandoff v1 | author: Alex Kim <alex@example.com> | https://github.com/OWNER/teamhandoff -->
+<!-- teamhandoff v1 | author: Alex Kim <alex@example.com> | https://github.com/IrvinSivya/teamhandoff -->
 ```
 
 ## The parts

@@ -22,7 +22,7 @@ Run on 2026-12-04 with Claude Code 2.1.330, model claude-opus-5-5. N = 15 runs p
 
 <!-- bench:end -->
 
-Source: [bench/results/2026-12-04-claude-2.md](https://github.com/OWNER/teamhandoff/blob/main/bench/results/2026-12-04-claude-2.md), with every answer in the matching `.json` file.
+Source: [bench/results/2026-12-04-claude-2.md](https://github.com/IrvinSivya/teamhandoff/blob/main/bench/results/2026-12-04-claude-2.md), with every answer in the matching `.json` file.
 
 ## What it means
 
@@ -46,5 +46,5 @@ npm run bench -- --agent claude --runs 5
 ## Limits
 
 - Three small repos, and the teammate's handoff files were written by the teamhandoff author, not by an agent in real use.
-- Keyword grading can mark a right answer wrong or a vague one right. The first full run had three answer keys that were too strict; they were fixed, the first run is kept, and the change is explained in [bench/results/README.md](https://github.com/OWNER/teamhandoff/blob/main/bench/results/README.md).
+- Keyword grading can mark a right answer wrong or a vague one right. The first full run had three answer keys that were too strict; they were fixed, the first run is kept, and the change is explained in [bench/results/README.md](https://github.com/IrvinSivya/teamhandoff/blob/main/bench/results/README.md).
 - One agent and one model. Codex and Gemini CLI keep hooks in user-level config, so a benchmark run would edit the real setup; they are not benchmarked yet.

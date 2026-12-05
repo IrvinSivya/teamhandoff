@@ -80,9 +80,9 @@ With `none`, the AGENTS.md block and the git hooks still work.
 
 These add the agent side only, and are not yet tested end to end. Run `npx teamhandoff init` once per clone too, for the git hooks.
 
-- **Skill**: `npx skills add OWNER/teamhandoff -a claude-code` installs `skills/teamhandoff/SKILL.md`, which teaches the agent how to read and write handoff files.
-- **Claude Code plugin**: the marketplace file is `.claude-plugin/marketplace.json` and the plugin is in `plugins/claude/`. In Claude Code: `/plugin marketplace add OWNER/teamhandoff`, then `/plugin install teamhandoff@teamhandoff`.
-- **Gemini CLI extension**: `gemini extensions install https://github.com/OWNER/teamhandoff`.
+- **Skill**: `npx skills add IrvinSivya/teamhandoff -a claude-code` installs `skills/teamhandoff/SKILL.md`, which teaches the agent how to read and write handoff files.
+- **Claude Code plugin**: the marketplace file is `.claude-plugin/marketplace.json` and the plugin is in `plugins/claude/`. In Claude Code: `/plugin marketplace add IrvinSivya/teamhandoff`, then `/plugin install teamhandoff@teamhandoff`.
+- **Gemini CLI extension**: `gemini extensions install https://github.com/IrvinSivya/teamhandoff`.
 
 ## Strict mode
 

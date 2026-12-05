@@ -58,4 +58,4 @@ teamhandoff makes no network calls. The only outside call is the agent CLI you a
 
 ## Reporting a problem
 
-See [SECURITY.md](https://github.com/OWNER/teamhandoff/blob/main/SECURITY.md).
+See [SECURITY.md](https://github.com/IrvinSivya/teamhandoff/blob/main/SECURITY.md).

@@ -10,7 +10,7 @@ Show HN: teamhandoff, your teammate's AI agent knows what you did
 
 ## URL
 
-https://github.com/OWNER/teamhandoff
+https://github.com/IrvinSivya/teamhandoff
 
 ## Text
 
