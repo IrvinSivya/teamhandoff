@@ -1,7 +1,7 @@
-teamhandoff@0.1.0 is on npm (Irvin published by hand; registry checksum matches local npm pack).
-Tested from npm in fresh two-person repos: no agent (pull message, stale push writes update, push again) and Claude Code (session answered from the hook alone). Uninstall byte-identical.
-Full CI matrix passed on GitHub and the release dry run passed. CI now runs all 6 jobs on every push; dependabot is on.
-Left for Irvin: security settings, npm trusted publishing, repo metadata, launch posts (docs/launch/CHECKLIST.md).
+README now opens with an animated SVG demo built from real output (npm run docs:demo; a test keeps it current).
+Releases: on push to main, release-please opens the release PR; after merge, the publish job runs npm stage publish and Irvin approves on npmjs.com with 2FA (spec change 28).
+867cb49 carries Release-As: 0.1.1 so the first automated release validates trusted publishing before 2026-12-07 04:53 UTC.
+Needs Irvin: allow GitHub Actions to create pull requests (Settings > Actions > General), then merge the release PR and approve the staged version.
 
 ## Now
 - Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
@@ -12,13 +12,13 @@ Left for Irvin: security settings, npm trusted publishing, repo metadata, launch
 - Benchmark lives in bench/ (not in the npm package); results in bench/results/, docs quote only those files
 - Agent context and pull output show at most 5 warnings (capWarnings in src/core/catchup.ts)
 - Docs pages are docs/*.md; benchmark numbers sit inside bench:start/bench:end markers and a test checks them, and the with-versus-without figures, against bench/results/
-- After editing a docs page run npm run docs:llms (a test fails when llms.txt is stale)
+- After editing a docs page run npm run docs:llms (a test fails when llms.txt is stale); after changing scripts/demo.ts run npm run docs:demo
 
 ## Next for you
 - [ ] Work through docs/launch/CHECKLIST.md (skill install check, plugin install check, demo GIF, read the docs)
-- [ ] Set up npm trusted publishing for release.yml, then turn on the push trigger in release.yml (GO-PUBLIC 6.8)
+- [ ] Allow GitHub Actions to create pull requests, merge the 0.1.1 release PR, approve the staged version on npmjs.com before 2026-12-07 04:53 UTC
 - [ ] Settings > Security: private vulnerability reporting, secret scanning, push protection
-- [ ] Review spec changes 19 to 27 in SPEC.md (26 covers docs, `context` and the release workflow; 27 the tagline and benchmark wording)
+- [ ] Review spec changes 19 to 28 in SPEC.md (27 tagline and benchmark wording; 28 demo and staged releases)
 - [ ] Try the Codex, Gemini, Cursor or Copilot hooks for real if you have one installed; they are UNVERIFIED
 - [ ] Go public only by following docs/launch/GO-PUBLIC.md
 
@@ -45,8 +45,10 @@ Left for Irvin: security settings, npm trusted publishing, repo metadata, launch
 - 2026-12-04 | Docs site uses VitePress 2.0.0-alpha.21, pinned | 1.6.4 brings a Vite with high-severity advisories (spec change 26) | 3b4ccd5
 - 2026-12-04 | Release workflow is manual dispatch only and never publishes from a private repo | release PRs would run the full CI matrix (spec change 26) | 4c2b93f
 - 2026-12-04 | Public docs quote the benchmark as with-versus-without changes per commit style, raw table only on the benchmark page | Irvin asked to lead with improvements, not 100% scores (spec change 27) | b1b6a45
+- 2026-12-04 | npm releases are staged by the workflow and approved by Irvin on npmjs.com; the trusted publisher cannot publish directly | a compromised workflow cannot put a version live (npm recommends it, spec change 28) | 867cb49
 
 ## History
+- 2026-12-04 867cb49 | README demo, staged npm releases on push, Release-As 0.1.1
 - 2026-12-04 d3776ba | 0.1.0 on npm, end-to-end checks from npm, full CI on every push, dependabot on
 - 2026-12-04 839f15a | repo public, version 0.1.0, release dry run green, CI matrix dispatched
 - 2026-12-04 b1b6a45 | new one-liner, benchmark quoted as improvements, test checks the worked-out figures
@@ -56,7 +58,6 @@ Left for Irvin: security settings, npm trusted publishing, repo metadata, launch
 - 2026-12-04 d4c9b34 | idle pull hook down to 2 git calls
 - 2026-12-04 a4b14c2 | idle pull hook skips folder checks when HEAD hasn't moved (M6 slowdown)
 - 2026-12-04 86023cc | idle hook timing test runs alone after the others (CI fix)
-- 2026-12-04 76bdb01 | bench repos build on Windows (CI fix)
-- 2026-W49 | 7 handoffs: M7 benchmark, review fixes, two real runs; format fix after M6 CI failure; M6 tamper evidence, verify, init --strict, review fixes; M5...
+- 2026-W49 | 8 handoffs: bench repos build on Windows (CI fix); M7 benchmark, review fixes, two real runs; format fix after M6 CI failure; M6 tamper evidence...
 
 <!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/IrvinSivya/teamhandoff -->
