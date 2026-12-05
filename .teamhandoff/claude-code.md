@@ -1,8 +1,7 @@
-M8 and M9 are in: README, docs site (VitePress, local only), llms.txt, compare page, FAQ, launch drafts, GO-PUBLIC.md and CHECKLIST.md in docs/launch/.
-New command: `npx teamhandoff context` prints what the agent gets at session start (spec change 26).
-Release pipeline is dry run only: release.yml runs by manual dispatch and can't publish from a private repo.
-CI is paused until 2027-01-01 (Actions minutes): everything since b2d0cfe was checked locally on macOS only. Use [skip ci] on every commit.
-Start with docs/launch/CHECKLIST.md: it lists what only you can do before going public.
+OWNER placeholder is now IrvinSivya everywhere it should be (f63d212); GO-PUBLIC.md step 4 marked done.
+Benchmark cost lines now say the USD figure is the API price Claude Code reports; the runs used a Claude plan login.
+Pre-public safety re-check: 48 commits scanned, only made-up test keys, noreply emails only, no repo secrets, workflows read-only or dispatch-only.
+CI still paused while private ([skip ci] on every commit); going public makes Actions free, then dispatch the full matrix.
 
 ## Now
 - Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
@@ -17,7 +16,7 @@ Start with docs/launch/CHECKLIST.md: it lists what only you can do before going 
 
 ## Next for you
 - [ ] Work through docs/launch/CHECKLIST.md (skill install check, plugin install check, demo GIF, read the docs)
-- [ ] After 2027-01-01: dispatch CI (full matrix) and the Release workflow with dry_run on
+- [ ] Right after going public (or after 2027-01-01): dispatch CI (full matrix) and the Release workflow with dry_run on
 - [ ] Review spec changes 19 to 26 in SPEC.md (26 covers docs, `context` and the release workflow)
 - [ ] Try the Codex, Gemini, Cursor or Copilot hooks for real if you have one installed; they are UNVERIFIED
 - [ ] Go public only by following docs/launch/GO-PUBLIC.md
@@ -47,6 +46,7 @@ Start with docs/launch/CHECKLIST.md: it lists what only you can do before going 
 - 2026-12-04 | No CI runs until 2027-01-01: every commit gets [skip ci], no workflow dispatch | 1,802 of 2,000 free Actions minutes used, more would be billed; last full matrix pass was b2d0cfe | b2d0cfe
 
 ## History
+- 2026-12-04 f63d212 | OWNER replaced with IrvinSivya, benchmark cost wording, pre-public safety re-check
 - 2026-12-04 c8c4340 | M8 docs and launch files, M9 release dry run, context command, review fixes
 - 2026-12-04 b2d0cfe | CI paused until 2027-01-01 (Actions minutes)
 - 2026-12-04 d4c9b34 | idle pull hook down to 2 git calls
@@ -56,7 +56,6 @@ Start with docs/launch/CHECKLIST.md: it lists what only you can do before going 
 - 2026-12-04 a7d8253 | M7 benchmark, review fixes, two real runs
 - 2026-12-04 c797a8a | format fix after M6 CI failure
 - 2026-12-04 9128a2d | M6 tamper evidence, verify, init --strict, review fixes
-- 2026-12-04 3190edd | M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging
-- 2026-W49 | 3 handoffs: M4 headless write at pre-push, review and Windows fixes; M3 Claude adapter, plugin files, M2 review fixes; set up teamhandoff
+- 2026-W49 | 4 handoffs: M5 adapters for Codex, Gemini, Cursor, Copilot; skill; packaging; M4 headless write at pre-push, review and Windows fixes; M3 Claude...
 
 <!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/IrvinSivya/teamhandoff -->
