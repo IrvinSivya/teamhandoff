@@ -59,6 +59,28 @@ export function folderWarnings(
   return lines;
 }
 
+/** At most this many warnings go into an agent's context; `verify` lists them all. */
+export const MAX_CONTEXT_WARNINGS = 5;
+const MAX_WARNING_CHARS = 300;
+
+/**
+ * Keep warnings short enough for an agent's context: a teammate could commit
+ * hundreds of odd file names, and every warning costs tokens at session start.
+ */
+export function capWarnings(lines: readonly string[], max = MAX_CONTEXT_WARNINGS): string[] {
+  const kept = lines
+    .slice(0, max)
+    .map((line) =>
+      line.length > MAX_WARNING_CHARS ? `${line.slice(0, MAX_WARNING_CHARS - 3)}...` : line,
+    );
+  if (lines.length > max) {
+    kept.push(
+      `${lines.length - max} more warnings; run \`npx teamhandoff verify\` to see them all`,
+    );
+  }
+  return kept;
+}
+
 /** Render notes for the terminal, staying within `maxLines`. Returns '' when there's nothing. */
 export function formatCatchup(
   notes: readonly TeammateNote[],

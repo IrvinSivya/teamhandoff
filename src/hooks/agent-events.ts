@@ -11,7 +11,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { folderWarnings } from '../core/catchup.js';
+import { capWarnings, folderWarnings } from '../core/catchup.js';
 import { buildContext, type TeammateUpdate } from '../core/context.js';
 import { gitConfig, tryGit } from '../core/git.js';
 import { checkHead } from '../core/staleness.js';
@@ -66,6 +66,25 @@ export function handleSessionStart(ctx: AgentHookContext, event: ParsedEvent): H
   }
 
   const since = state.agentSeen && commitExists(root, state.agentSeen) ? state.agentSeen : null;
+  const text = sessionPayload(workspace, head, since, ctx.warningsFor, ctx.sessionPrefix);
+
+  updateState(workspace.repo.stateDir, (s) => ({ ...s, agentSeen: head, pending: [] }), ctx.now);
+  return text ? { kind: 'context', text } : { kind: 'none' };
+}
+
+/**
+ * The session-start text: warnings about odd files, then what changed in each
+ * teammate's handoff between `since` (null: first look, full files) and `head`.
+ * Shared by the hook and `teamhandoff context`; it changes no state.
+ */
+export function sessionPayload(
+  workspace: Workspace,
+  head: string,
+  since: string | null,
+  warningsFor?: (workspace: Workspace, author: string) => string[],
+  prefix?: string,
+): string {
+  const root = workspace.repo.root;
   const authors = changedTeammates(root, since, head, workspace.user.slug);
   const updates: TeammateUpdate[] = authors.flatMap((author) => {
     const after = handoffAt(root, head, author);
@@ -76,22 +95,17 @@ export function handleSessionStart(ctx: AgentHookContext, event: ParsedEvent): H
         sha: lastCommitFor(root, author, head),
         before: since ? handoffAt(root, since, author) : null,
         after,
-        warnings: ctx.warningsFor?.(workspace, author) ?? tamperWarnings(root, author, head, since),
+        warnings: warningsFor?.(workspace, author) ?? tamperWarnings(root, author, head, since),
       },
     ];
   });
-  const warnings = [
-    ...instructionFilesInWorkTree(root).map(
-      (file) => `WARNING: ${sanitizeForDisplay(instructionFileWarning(file))}`,
+  const warnings = capWarnings([
+    ...instructionFilesInWorkTree(root).map((file) =>
+      sanitizeForDisplay(instructionFileWarning(file)),
     ),
-    ...folderWarnings(root, workspace.user.slug, head, since).map((w) => `WARNING: ${w}`),
-  ];
-  const text = [ctx.sessionPrefix ?? '', ...warnings, buildContext(updates)]
-    .filter(Boolean)
-    .join('\n\n');
-
-  updateState(workspace.repo.stateDir, (s) => ({ ...s, agentSeen: head, pending: [] }), ctx.now);
-  return text ? { kind: 'context', text } : { kind: 'none' };
+    ...folderWarnings(root, workspace.user.slug, head, since),
+  ]).map((w) => `WARNING: ${w}`);
+  return [prefix ?? '', ...warnings, buildContext(updates)].filter(Boolean).join('\n\n');
 }
 
 export function handlePreTool(ctx: AgentHookContext, event: ParsedEvent): HookDecision {

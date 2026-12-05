@@ -4,7 +4,7 @@
  * prints a warning and lets git continue (SPEC 8.2 step 6).
  */
 import fs from 'node:fs';
-import { collectNotes, folderWarnings, formatCatchup } from '../core/catchup.js';
+import { capWarnings, collectNotes, folderWarnings, formatCatchup } from '../core/catchup.js';
 import { localDate } from '../core/edit.js';
 import { tamperWarnings } from '../core/tamper.js';
 import { gitConfig, runGit, tryGit } from '../core/git.js';
@@ -74,7 +74,8 @@ export function handlePull(ctx: CommandContext, event: string, args: readonly st
   // ORIG_HEAD can also show that nothing moved.
   if (from === head) return 0;
   const authors = from ? changedTeammates(root, from, head, workspace.user.slug) : [];
-  for (const warning of folderWarnings(root, workspace.user.slug, head, from)) {
+  // Capped so pull output stays short; `teamhandoff verify` lists every one.
+  for (const warning of capWarnings(folderWarnings(root, workspace.user.slug, head, from))) {
     ctx.stdout(`teamhandoff: WARNING: ${warning}\n`);
   }
   // Tamper warnings for edits in what was just pulled.

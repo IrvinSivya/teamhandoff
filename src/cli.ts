@@ -3,6 +3,7 @@
  * so tests run the whole CLI in-process. The executable entry point is bin.ts.
  */
 import { catchupCommand } from './commands/catchup.js';
+import { contextCommand } from './commands/context.js';
 import { checkCommand } from './commands/check.js';
 import { decideCommand } from './commands/decide.js';
 import { writeCommand } from './commands/write.js';
@@ -23,6 +24,7 @@ export const COMMANDS: readonly Command[] = [
   uninstallCommand,
   statusCommand,
   catchupCommand,
+  contextCommand,
   decideCommand,
   writeCommand,
   lintCommand,
