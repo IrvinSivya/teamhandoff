@@ -1,7 +1,7 @@
-Repo is public now, so Actions minutes are free: CI runs again on push, no more [skip ci].
-Version is 0.1.0 everywhere (package.json, version.ts, manifests, release-please manifest), ready for Irvin's first npm publish by hand.
-Release workflow dry run passed on GitHub (f7890cd); full CI matrix dispatched on f7890cd.
-npm pack: 79 files, 97 kB, no stale build files. New one-liner and benchmark wording landed in b1b6a45.
+teamhandoff@0.1.0 is on npm (Irvin published by hand; registry checksum matches local npm pack).
+Tested from npm in fresh two-person repos: no agent (pull message, stale push writes update, push again) and Claude Code (session answered from the hook alone). Uninstall byte-identical.
+Full CI matrix passed on GitHub and the release dry run passed. CI now runs all 6 jobs on every push; dependabot is on.
+Left for Irvin: security settings, npm trusted publishing, repo metadata, launch posts (docs/launch/CHECKLIST.md).
 
 ## Now
 - Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
@@ -16,7 +16,7 @@ npm pack: 79 files, 97 kB, no stale build files. New one-liner and benchmark wor
 
 ## Next for you
 - [ ] Work through docs/launch/CHECKLIST.md (skill install check, plugin install check, demo GIF, read the docs)
-- [ ] Publish 0.1.0 to npm by hand from the repo folder (npm publish), then set up trusted publishing for release.yml
+- [ ] Set up npm trusted publishing for release.yml, then turn on the push trigger in release.yml (GO-PUBLIC 6.8)
 - [ ] Settings > Security: private vulnerability reporting, secret scanning, push protection
 - [ ] Review spec changes 19 to 27 in SPEC.md (26 covers docs, `context` and the release workflow; 27 the tagline and benchmark wording)
 - [ ] Try the Codex, Gemini, Cursor or Copilot hooks for real if you have one installed; they are UNVERIFIED
@@ -47,6 +47,7 @@ npm pack: 79 files, 97 kB, no stale build files. New one-liner and benchmark wor
 - 2026-12-04 | Public docs quote the benchmark as with-versus-without changes per commit style, raw table only on the benchmark page | Irvin asked to lead with improvements, not 100% scores (spec change 27) | b1b6a45
 
 ## History
+- 2026-12-04 d3776ba | 0.1.0 on npm, end-to-end checks from npm, full CI on every push, dependabot on
 - 2026-12-04 839f15a | repo public, version 0.1.0, release dry run green, CI matrix dispatched
 - 2026-12-04 b1b6a45 | new one-liner, benchmark quoted as improvements, test checks the worked-out figures
 - 2026-12-04 f63d212 | OWNER replaced with IrvinSivya, benchmark cost wording, pre-public safety re-check
@@ -56,7 +57,6 @@ npm pack: 79 files, 97 kB, no stale build files. New one-liner and benchmark wor
 - 2026-12-04 a4b14c2 | idle pull hook skips folder checks when HEAD hasn't moved (M6 slowdown)
 - 2026-12-04 86023cc | idle hook timing test runs alone after the others (CI fix)
 - 2026-12-04 76bdb01 | bench repos build on Windows (CI fix)
-- 2026-12-04 a7d8253 | M7 benchmark, review fixes, two real runs
-- 2026-W49 | 6 handoffs: format fix after M6 CI failure; M6 tamper evidence, verify, init --strict, review fixes; M5 adapters for Codex, Gemini, Cursor, Copilot...
+- 2026-W49 | 7 handoffs: M7 benchmark, review fixes, two real runs; format fix after M6 CI failure; M6 tamper evidence, verify, init --strict, review fixes; M5...
 
 <!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/IrvinSivya/teamhandoff -->
