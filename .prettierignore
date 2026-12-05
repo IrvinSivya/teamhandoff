@@ -13,3 +13,6 @@ docs/.vitepress/dist/
 llms.txt
 llms-full.txt
 docs/public/
+# Rewritten by release-please in its own style on every release pull request.
+CHANGELOG.md
+plugins/claude/.claude-plugin/plugin.json
