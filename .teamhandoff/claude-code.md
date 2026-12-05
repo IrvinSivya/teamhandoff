@@ -1,7 +1,7 @@
-README now opens with an animated SVG demo built from real output (npm run docs:demo; a test keeps it current).
-Releases: on push to main, release-please opens the release PR; after merge, the publish job runs npm stage publish and Irvin approves on npmjs.com with 2FA (spec change 28).
-867cb49 carries Release-As: 0.1.1 so the first automated release validates trusted publishing before 2026-12-07 04:53 UTC.
-Needs Irvin: allow GitHub Actions to create pull requests (Settings > Actions > General), then merge the release PR and approve the staged version.
+Release PR #2 (0.1.1) is open from release-please; its branch passes typecheck, lint and all tests.
+CHANGELOG.md and the Claude plugin.json are now in .prettierignore: release-please rewrites them in its own style.
+Release PRs opened by github-actions don't start CI, so check the branch locally before merging.
+Needs Irvin: merge PR #2, then approve the staged 0.1.1 on npmjs.com before 2026-12-07 04:53 UTC.
 
 ## Now
 - Tamper check walks each handoff file's history as a chain of trust (src/core/tamper.ts) and caches it in .git/teamhandoff/tamper-cache.json
@@ -16,7 +16,7 @@ Needs Irvin: allow GitHub Actions to create pull requests (Settings > Actions > 
 
 ## Next for you
 - [ ] Work through docs/launch/CHECKLIST.md (skill install check, plugin install check, demo GIF, read the docs)
-- [ ] Allow GitHub Actions to create pull requests, merge the 0.1.1 release PR, approve the staged version on npmjs.com before 2026-12-07 04:53 UTC
+- [ ] Merge release PR #2, then approve the staged 0.1.1 on npmjs.com (Account > Staged Packages) before 2026-12-07 04:53 UTC
 - [ ] Settings > Security: private vulnerability reporting, secret scanning, push protection
 - [ ] Review spec changes 19 to 28 in SPEC.md (27 tagline and benchmark wording; 28 demo and staged releases)
 - [ ] Try the Codex, Gemini, Cursor or Copilot hooks for real if you have one installed; they are UNVERIFIED
@@ -48,6 +48,7 @@ Needs Irvin: allow GitHub Actions to create pull requests (Settings > Actions > 
 - 2026-12-04 | npm releases are staged by the workflow and approved by Irvin on npmjs.com; the trusted publisher cannot publish directly | a compromised workflow cannot put a version live (npm recommends it, spec change 28) | 867cb49
 
 ## History
+- 2026-12-05 0b8fa5a | release PR #2 for 0.1.1 opened, formatter skips release-please files
 - 2026-12-04 867cb49 | README demo, staged npm releases on push, Release-As 0.1.1
 - 2026-12-04 d3776ba | 0.1.0 on npm, end-to-end checks from npm, full CI on every push, dependabot on
 - 2026-12-04 839f15a | repo public, version 0.1.0, release dry run green, CI matrix dispatched
@@ -57,7 +58,6 @@ Needs Irvin: allow GitHub Actions to create pull requests (Settings > Actions > 
 - 2026-12-04 b2d0cfe | CI paused until 2027-01-01 (Actions minutes)
 - 2026-12-04 d4c9b34 | idle pull hook down to 2 git calls
 - 2026-12-04 a4b14c2 | idle pull hook skips folder checks when HEAD hasn't moved (M6 slowdown)
-- 2026-12-04 86023cc | idle hook timing test runs alone after the others (CI fix)
-- 2026-W49 | 8 handoffs: bench repos build on Windows (CI fix); M7 benchmark, review fixes, two real runs; format fix after M6 CI failure; M6 tamper evidence...
+- 2026-W49 | 9 handoffs: idle hook timing test runs alone after the others (CI fix); bench repos build on Windows (CI fix); M7 benchmark, review fixes, two real...
 
 <!-- teamhandoff v1 | author: IrvinSivya <122709176+IrvinSivya@users.noreply.github.com> | https://github.com/IrvinSivya/teamhandoff -->
