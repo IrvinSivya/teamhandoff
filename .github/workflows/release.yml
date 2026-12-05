@@ -1,0 +1,63 @@
+# Release pipeline (SPEC 16, spec change 15). While the repo is private this runs
+# only by manual dispatch, and publishing is always a dry run: release-please and
+# the real publish step both refuse to run from a private repo or when dry_run is set.
+# Launch steps (push trigger, first publish by hand, trusted publishing) are in
+# docs/launch/GO-PUBLIC.md.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Only show what would be released and published
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    # Opens or updates the release pull request, and tags a release when it merges.
+    # Never on a private repo: a GitHub release there could not reach npm.
+    if: ${{ !inputs.dry_run && !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  publish:
+    needs: release-please
+    # Runs after a release was created, or on every dry run (release-please skipped).
+    if: ${{ always() && (needs.release-please.outputs.release_created == 'true' || inputs.dry_run) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          # npm trusted publishing needs npm 11.5.1+, which Node 24 bundles (Node 22 has npm 10).
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm pack --dry-run
+      - name: Publish (dry run)
+        if: ${{ inputs.dry_run || github.event.repository.private }}
+        run: npm publish --dry-run
+      - name: Publish
+        if: ${{ !inputs.dry_run && !github.event.repository.private }}
+        run: npm publish --provenance --access public
